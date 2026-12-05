@@ -37,7 +37,7 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, size, size);
 
-        // 2. 外周の真鍮ダブル円形フレーム
+        // 2. 外周の真鍮ダブル円形フレーム（丸アイコンにフィットする半径）
         const outerR = 216;
         const innerR = 200;
 
@@ -972,7 +972,6 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
     }
 
-    /* 第4推奨（アンサンブル統合モデル）専用の豪華枠 */
     .prediction-card.ensemble-card {
       background: linear-gradient(180deg, #FFFDF5, #F5E6C4);
       border: 2.5px solid var(--brass-bright);
@@ -1029,10 +1028,10 @@
       border: 1px solid var(--brass-mid);
     }
 
-    .mode-pill.snapshot {
-      background: #1E5631;
-      color: #E6FFED;
-      border: 1px solid #76C893;
+    .mode-pill.locked {
+      background: #1C3524;
+      color: #A7F3D0;
+      border: 1px solid #4ADE80;
     }
 
     .mode-pill.custom {
@@ -1046,27 +1045,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 7px;
-      margin-bottom: 7px;
-    }
-
-    /* マークシート塗り間違い防止・番台分布バー */
-    .decade-guide-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
       margin-bottom: 8px;
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--ink-muted);
-    }
-
-    .decade-chip {
-      background: rgba(138, 100, 20, 0.14);
-      border: 1px solid rgba(138, 100, 20, 0.35);
-      color: #3A2510;
-      padding: 1px 5px;
-      border-radius: 4px;
     }
 
     .gold-coin {
@@ -1157,6 +1136,31 @@
       font-weight: 800;
       color: #F6DFAC;
       margin-left: 4px;
+    }
+
+    /* Marksheet Band Distribution Bar */
+    .marksheet-dist-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #4A3520;
+    }
+
+    .ms-label {
+      color: var(--ink-muted);
+      font-weight: 800;
+    }
+
+    .ms-chip {
+      background: rgba(138, 100, 20, 0.13);
+      border: 1px solid rgba(138, 100, 20, 0.32);
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
     }
 
     /* Bingo 5 3x3 Board */
@@ -1281,7 +1285,7 @@
 
     .stat-chip {
       background: #E4D5B7;
-      padding: 2px 6px;
+      padding: 2px 5px;
       border-radius: 4px;
     }
 
@@ -1292,7 +1296,7 @@
       margin-left: auto;
     }
 
-    .bet-type-select {
+    .bet-type-select, .repeat-count-select {
       background: #FFFDF7;
       color: var(--ink-dark);
       border: 1.5px solid var(--brass-mid);
@@ -1325,8 +1329,8 @@
     .bulk-save-wrap {
       margin-top: 2px;
       display: flex;
+      align-items: center;
       gap: 6px;
-      align-items: stretch;
     }
 
     .bulk-repeat-select {
@@ -1334,12 +1338,13 @@
       color: var(--ink-dark);
       border: 2px solid var(--brass-bright);
       border-radius: var(--radius-md);
-      padding: 0 8px;
+      padding: 11px 8px;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     }
 
     .bulk-save-btn {
@@ -1513,7 +1518,7 @@
       background: #2A1B11;
       border: 1px solid var(--brass-mid);
       border-radius: 8px;
-      padding: 7px 4px;
+      padding: 6px 4px;
       text-align: center;
       color: #F7E7C4;
     }
@@ -1672,102 +1677,79 @@
       cursor: pointer;
     }
 
-    /* Series / Round Accordion Group in Ticket Ledger */
-    .series-group-card {
-      background: rgba(248, 241, 226, 0.92);
+    /* Ticket Ledger Series Accordion Group */
+    .ticket-series-group {
+      background: rgba(245, 236, 218, 0.92);
       border: 1.5px solid var(--brass-mid);
       border-radius: 10px;
       margin-bottom: 10px;
       overflow: hidden;
-      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
     }
 
     .series-group-header {
-      background: linear-gradient(180deg, #EFE1C3, #E2CEAA);
       padding: 9px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      background: linear-gradient(180deg, #FBF4E4, #EFE2C6);
       cursor: pointer;
       user-select: none;
     }
 
-    .series-group-header:active {
-      background: #DFC9A1;
-    }
-
-    .series-group-left {
-      min-width: 0;
-      flex: 1;
+    .series-group-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
     }
 
     .series-group-title {
+      font-weight: 800;
       font-size: 12.5px;
-      font-weight: 800;
       color: var(--ink-dark);
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 5px;
     }
 
-    .series-count-pill {
-      background: #3A2719;
-      color: #FFE9A8;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 99px;
-    }
-
-    .series-group-sub {
-      font-size: 10.5px;
-      color: var(--ink-muted);
-      font-weight: 700;
-      margin-top: 2px;
+    .series-group-badges {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .series-win-pill {
-      background: var(--crimson);
+      background: linear-gradient(180deg, #B82929, #7D1717);
       color: #FFE9A8;
       border: 1px solid var(--brass-bright);
       font-size: 10px;
       font-weight: 800;
-      padding: 0 6px;
+      padding: 1px 6px;
       border-radius: 99px;
+      white-space: nowrap;
     }
 
-    .series-pending-pill {
-      background: #D6C5A5;
-      color: #4A3828;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 0 6px;
-      border-radius: 99px;
-    }
-
-    .series-toggle-indicator {
+    .series-count-pill {
       background: #3A2719;
       color: #F6DFAC;
-      border: 1px solid var(--brass-mid);
-      border-radius: 5px;
-      padding: 3px 7px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
+      padding: 1.5px 7px;
+      border-radius: 99px;
       white-space: nowrap;
-      flex-shrink: 0;
+    }
+
+    .series-group-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 4px;
     }
 
     .series-group-body {
       display: none;
-      padding: 8px 8px 2px;
+      padding: 8px;
+      background: rgba(58, 39, 25, 0.06);
       border-top: 1px dashed #B89D6D;
-      background: rgba(255, 253, 247, 0.55);
     }
 
     .series-group-body.open {
@@ -1783,6 +1765,10 @@
       margin-bottom: 8px;
     }
 
+    .ticket-item:last-child {
+      margin-bottom: 0;
+    }
+
     .ticket-top {
       display: flex;
       align-items: center;
@@ -1794,7 +1780,7 @@
 
     .ticket-title {
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--ink-dark);
     }
 
@@ -1803,7 +1789,7 @@
       background: #3A2719;
       color: #FFE9A8;
       border: 1px solid var(--brass-mid);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       padding: 1px 6px;
       border-radius: 4px;
@@ -1811,7 +1797,7 @@
     }
 
     .ticket-status-badge {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 99px;
@@ -1859,7 +1845,7 @@
 
     .prize-amount-main {
       font-family: 'Shippori Mincho', serif;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--crimson);
       margin-bottom: 2px;
@@ -1885,8 +1871,8 @@
     }
 
     .ledger-coin {
-      width: 32px;
-      height: 32px;
+      width: 31px;
+      height: 31px;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 28%, #FFF3C4, #E5B642 62%, #9B6E12 100%);
       border: 1.5px solid #785208;
@@ -1895,7 +1881,7 @@
       justify-content: center;
       font-family: 'Cinzel', 'Noto Sans JP', serif;
       font-weight: 800;
-      font-size: 13.5px;
+      font-size: 13px;
       color: #241406;
       position: relative;
     }
@@ -1949,7 +1935,7 @@
     }
 
     .ledger-official-ref {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--ink-muted);
       background: rgba(232, 218, 192, 0.65);
       padding: 5px 8px;
@@ -1969,7 +1955,7 @@
       cursor: pointer;
     }
 
-    /* 14-Day Single Column Calendar List (Compact 2-Row + Void Time Line) */
+    /* 14-Day Single Column Calendar List (Compact 3-Row Layout with Void Time) */
     .calendar-list {
       display: flex;
       flex-direction: column;
@@ -2115,6 +2101,7 @@
       flex-shrink: 0;
     }
 
+    /* Void Time Sub-Row */
     .cal-void-line {
       display: flex;
       align-items: center;
@@ -2125,7 +2112,7 @@
       font-size: 10px;
     }
 
-    .void-label-tag {
+    .void-label {
       font-weight: 800;
       color: var(--ink-muted);
       white-space: nowrap;
@@ -2134,21 +2121,23 @@
 
     .void-time-chip {
       font-weight: 800;
-      font-size: 10px;
       padding: 1px 6px;
       border-radius: 4px;
-      background: rgba(139, 30, 30, 0.11);
-      color: #7D1717;
-      border: 1px solid rgba(139, 30, 30, 0.28);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .void-time-chip.has-void {
+      background: rgba(139, 30, 30, 0.11);
+      color: #7C1515;
+      border: 1px solid rgba(139, 30, 30, 0.28);
+    }
+
     .void-time-chip.no-void {
       background: rgba(30, 86, 49, 0.11);
       color: #1E5631;
-      border: 1px solid rgba(30, 86, 49, 0.26);
+      border: 1px solid rgba(30, 86, 49, 0.28);
     }
 
     /* Toast Notification */
@@ -2192,7 +2181,7 @@
           <h1 class="brand-title">くじ日和</h1>
           <div class="sync-status" id="syncStatusText">
             <span class="sync-dot local" id="syncDot"></span>
-            <span id="syncLabel">全期間累積統計エンジン準備中...</span>
+            <span id="syncLabel">直近データ統計エンジン準備中...</span>
           </div>
         </div>
       </div>
@@ -2261,7 +2250,7 @@
           <span>👑 キャリーオーバー発生中：</span>
           <span id="carryoverAmountText">0円</span>
         </div>
-        <span class="co-strategy-sub">⚡ 第1・2推奨は王道確率重視 ／ 第3・4推奨は高数字帯・コンセンサス連動中</span>
+        <span class="co-strategy-sub">⚡ 第1・2推奨は王道確率重視 ／ 第3・4推奨は32以上の高数字帯を優遇中</span>
       </div>
 
       <!-- Past Official Draw Banner -->
@@ -2343,7 +2332,7 @@
   <div class="modal-backdrop" id="calendarModal">
     <div class="modal-panel">
       <div class="modal-header">
-        <h2 class="modal-title">📅 14日間開運暦・抽選日一覧</h2>
+        <h2 class="modal-title">📅 14日間開運暦・抽選日＆ボイド時間</h2>
         <button type="button" class="modal-close-btn" data-close="calendarModal">✕ 閉じる</button>
       </div>
       <div class="modal-body" id="calendarModalBody"></div>
@@ -2356,7 +2345,8 @@
   <script>
     /**
      * くじ日和（データ＆開運 宝くじ予想帳）
-     * 全期間累積母数補完（ビンゴ5全498回〜即時反映）・購入台帳1タップ削除復元版
+     * 全6種統計アルゴリズム最適化（順張りホット波＋ボーナス昇格＋末尾シンクロ＋極端サムガード＋風車盤裏数字）
+     * ＋ロト3種・ビンゴ5第4推奨（アンサンブル統合モデル）＋二段階安全ロック＋シリーズ別折りたたみ台帳＋天文ボイドタイム搭載版
      */
     const LOTTERY_CONFIG = {
       numbers3: {
@@ -2365,9 +2355,7 @@
         allowDuplicates: true, sorted: false,
         maxAxis: 1, maxExclude: 3,
         sumIdealRange: [10, 17],
-        sumHardBounds: [3, 24],
         drawDays: [1, 2, 3, 4, 5],
-        ticketPrice: 200,
         baseRound: 7074, baseDate: '2026-11-25'
       },
       numbers4: {
@@ -2376,9 +2364,7 @@
         allowDuplicates: true, sorted: false,
         maxAxis: 1, maxExclude: 3,
         sumIdealRange: [14, 22],
-        sumHardBounds: [5, 31],
         drawDays: [1, 2, 3, 4, 5],
-        ticketPrice: 200,
         baseRound: 7074, baseDate: '2026-11-25'
       },
       miniloto: {
@@ -2387,9 +2373,8 @@
         allowDuplicates: false, sorted: true,
         maxAxis: 1, maxExclude: 4,
         sumIdealRange: [65, 95],
-        sumHardBounds: [42, 120],
+        sumHardBounds: [42, 122],
         drawDays: [2],
-        ticketPrice: 200,
         baseRound: 1415, baseDate: '2026-12-01'
       },
       loto6: {
@@ -2398,9 +2383,8 @@
         allowDuplicates: false, sorted: true,
         maxAxis: 2, maxExclude: 5,
         sumIdealRange: [110, 155],
-        sumHardBounds: [72, 195],
+        sumHardBounds: [72, 196],
         drawDays: [1, 4],
-        ticketPrice: 200,
         baseRound: 2154, baseDate: '2026-11-26'
       },
       loto7: {
@@ -2409,9 +2393,8 @@
         allowDuplicates: false, sorted: true,
         maxAxis: 2, maxExclude: 5,
         sumIdealRange: [112, 158],
-        sumHardBounds: [78, 192],
+        sumHardBounds: [75, 195],
         drawDays: [5],
-        ticketPrice: 300,
         baseRound: 704, baseDate: '2026-11-27'
       },
       bingo5: {
@@ -2420,9 +2403,7 @@
         allowDuplicates: false, sorted: false,
         maxAxis: 1, maxExclude: 1,
         sumIdealRange: [145, 185],
-        sumHardBounds: [115, 215],
         drawDays: [3],
-        ticketPrice: 200,
         baseRound: 498, baseDate: '2026-11-25'
       }
     };
@@ -2448,116 +2429,86 @@
         loto6: { amount: 0, short: '' },
         loto7: { amount: 0, short: '' }
       },
-      officialSnapshots: {},
       tickets: [],
-      expandedSeriesKeys: {},
       ledgerFilterType: 'ALL',
       ledgerFilterStatus: 'ALL',
+      expandedSeriesGroups: new Set(),
       isCloudSynced: false
     };
 
     const SESSION_STORAGE_KEY = 'kujibiyori_ui_state_v1';
-    const SNAPSHOT_STORAGE_KEY = 'kujibiyori_official_snapshots_v1';
+    const OFFICIAL_SNAPSHOT_KEY = 'kujibiyori_official_snapshots_v1';
     const MAX_SNAPSHOT_ENTRIES = 1000;
+    const SLIDING_LEARNING_WINDOW = 550;
 
     function loadOfficialSnapshots() {
       try {
-        const raw = localStorage.getItem(SNAPSHOT_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            APP_STATE.officialSnapshots = parsed;
-          }
-        }
+        const raw = localStorage.getItem(OFFICIAL_SNAPSHOT_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
       } catch (e) {
-        APP_STATE.officialSnapshots = {};
+        return {};
       }
     }
 
     function extractRoundFromSnapshotKey(key) {
-      const m = String(key).match(/_(\d+)$/);
+      const m = String(key).match(/_r(\d+)_/);
       return m ? Number(m[1]) : 0;
     }
 
-    function pruneSnapshotsByOldestRound(targetLimit) {
-      const keys = Object.keys(APP_STATE.officialSnapshots);
-      if (keys.length <= targetLimit) return;
-
-      const sortedOldestFirst = keys
-        .map(k => ({ key: k, round: extractRoundFromSnapshotKey(k) }))
-        .sort((a, b) => a.round - b.round);
-
-      const removeCount = keys.length - targetLimit;
+    function pruneSnapshotsByOldestRound(snaps, keepMax) {
+      const keys = Object.keys(snaps);
+      if (keys.length <= keepMax) return;
+      keys.sort((a, b) => extractRoundFromSnapshotKey(a) - extractRoundFromSnapshotKey(b));
+      const removeCount = keys.length - keepMax;
       for (let i = 0; i < removeCount; i++) {
-        delete APP_STATE.officialSnapshots[sortedOldestFirst[i].key];
+        delete snaps[keys[i]];
       }
     }
 
-    function persistOfficialSnapshots() {
-      try {
-        pruneSnapshotsByOldestRound(MAX_SNAPSHOT_ENTRIES);
-        localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(APP_STATE.officialSnapshots));
-      } catch (e) {
-        try {
-          pruneSnapshotsByOldestRound(Math.floor(MAX_SNAPSHOT_ENTRIES / 2));
-          localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(APP_STATE.officialSnapshots));
-        } catch (e2) {}
-      }
+    function getOfficialSnapshotKey(type, round, isMiniSpecial) {
+      return `${type}_${isMiniSpecial ? 'mini' : 'std'}_r${round}_v3`;
     }
 
-    function saveOfficialSnapshot(snapshotKey, recs, isVerifiedCloud, deferPersist = false) {
+    function getSavedOfficialSnapshot(type, round, isMiniSpecial) {
+      const snaps = loadOfficialSnapshots();
+      return snaps[getOfficialSnapshotKey(type, round, isMiniSpecial)] || null;
+    }
+
+    function saveOfficialSnapshot(type, round, isMiniSpecial, recs, hasCarryover, verifiedCloud = false) {
       try {
-        APP_STATE.officialSnapshots[snapshotKey] = {
-          verifiedCloud: !!isVerifiedCloud,
-          items: recs.map(r => ({
-            ...r,
-            numbers: [...r.numbers]
-          }))
+        const snaps = loadOfficialSnapshots();
+        const key = getOfficialSnapshotKey(type, round, isMiniSpecial);
+        snaps[key] = {
+          recs,
+          hasCarryover: !!hasCarryover,
+          verifiedCloud: !!verifiedCloud,
+          savedAt: Date.now()
         };
-        if (!deferPersist) {
-          persistOfficialSnapshots();
+        pruneSnapshotsByOldestRound(snaps, MAX_SNAPSHOT_ENTRIES);
+        try {
+          localStorage.setItem(OFFICIAL_SNAPSHOT_KEY, JSON.stringify(snaps));
+        } catch (quotaErr) {
+          pruneSnapshotsByOldestRound(snaps, Math.floor(MAX_SNAPSHOT_ENTRIES * 0.6));
+          localStorage.setItem(OFFICIAL_SNAPSHOT_KEY, JSON.stringify(snaps));
         }
       } catch (e) {}
     }
 
-    function getSavedSnapshotItems(snapshotKey) {
-      const entry = APP_STATE.officialSnapshots[snapshotKey];
-      if (!entry) return null;
-      if (Array.isArray(entry)) {
-        return { verifiedCloud: true, items: entry };
+    function resolveCarryoverForRound(type, round) {
+      if (type !== 'loto6' && type !== 'loto7') return false;
+      const isTarget = round === APP_STATE.targetRounds[type];
+      if (isTarget) {
+        return (APP_STATE.carryoverInfo[type]?.amount || 0) > 0;
       }
-      if (entry && Array.isArray(entry.items)) {
-        return { verifiedCloud: !!entry.verifiedCloud, items: entry.items };
+      const history = APP_STATE.historyData[type] || [];
+      const prevDraw = history.find(d => d.round === round - 1);
+      if (prevDraw) {
+        return (prevDraw.carryover || 0) > 0;
       }
-      return null;
-    }
-
-    function prewarmAllOfficialSnapshots() {
-      let updatedCount = 0;
-      Object.keys(LOTTERY_CONFIG).forEach(type => {
-        const targetR = APP_STATE.targetRounds[type];
-        const history = APP_STATE.historyData[type] || [];
-        const minPast = history.length > 0 ? Math.max(history[0].round, targetR - 30) : targetR - 30;
-        const modes = (type === 'numbers3') ? [false, true] : [false];
-
-        modes.forEach(miniFlag => {
-          for (let r = minPast; r <= targetR; r++) {
-            const key = `${type}_${miniFlag ? 'mini_' : ''}${r}`;
-            const existing = getSavedSnapshotItems(key);
-            const isTargetRound = (r === targetR);
-            const shouldOverwriteUnverifiedTarget = isTargetRound && APP_STATE.isCloudSynced && (!existing || !existing.verifiedCloud);
-
-            if (!existing || shouldOverwriteUnverifiedTarget) {
-              computeOfficialRecommendationsCore(type, r, miniFlag, true, shouldOverwriteUnverifiedTarget);
-              updatedCount++;
-            }
-          }
-        });
-      });
-
-      if (updatedCount > 0) {
-        persistOfficialSnapshots();
-      }
+      const thisDraw = history.find(d => d.round === round);
+      return !!(thisDraw && thisDraw.carryover > 0);
     }
 
     function saveSessionState() {
@@ -2765,7 +2716,7 @@
       return items[items.length - 1];
     }
 
-    /* ================= DATE & WEEKDAY HELPERS (HIGH PRECISION & FUTURE-SAFE) ================= */
+    /* ================= DATE, WEEKDAY & YEAR-END HOLIDAY HELPERS ================= */
     const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
 
     function formatDateWithWeekday(dateObj) {
@@ -2776,86 +2727,98 @@
       return `${y}/${m}/${d}(${w})`;
     }
 
-    function parseFlexibleDate(dateStr) {
-      if (!dateStr || typeof dateStr !== 'string') return null;
-      const m = dateStr.match(/(\d{4})[\/\-年](\d{1,2})[\/\-月](\d{1,2})/);
-      if (!m) return null;
-      const y = Number(m[1]);
-      const mo = Number(m[2]);
-      const d = Number(m[3]);
-      if (y < 1990 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-      const dt = new Date(y, mo - 1, d, 12, 0, 0);
-      return isNaN(dt.getTime()) ? null : dt;
-    }
-
-    function isLottoNewYearHoliday(dateObj) {
+    function isLotteryHoliday(dateObj) {
       const m = dateObj.getMonth() + 1;
       const d = dateObj.getDate();
       return (m === 12 && d === 31) || (m === 1 && d >= 1 && d <= 3);
     }
 
+    function parseFlexibleDate(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      const cleaned = raw.trim()
+        .replace(/[年月]/g, '/')
+        .replace(/日/g, '')
+        .replace(/\([日月火水木金土]\)/g, '')
+        .replace(/-/g, '/')
+        .trim();
+      const parts = cleaned.split('/').map(p => parseInt(p, 10));
+      if (parts.length < 3 || parts.some(isNaN)) return null;
+      const [y, m, d] = parts;
+      if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+      const dt = new Date(y, m - 1, d, 12, 0, 0);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function shiftDrawDate(anchorDate, roundDiff, drawDays) {
+      if (roundDiff === 0) return new Date(anchorDate);
+      const step = roundDiff > 0 ? 1 : -1;
+      let remaining = Math.abs(roundDiff);
+      const cursor = new Date(anchorDate);
+      let safety = 0;
+      while (remaining > 0 && safety < 25000) {
+        cursor.setDate(cursor.getDate() + step);
+        if (drawDays.includes(cursor.getDay()) && !isLotteryHoliday(cursor)) {
+          remaining--;
+        }
+        safety++;
+      }
+      return cursor;
+    }
+
     function estimateDynamicBaseRound(type) {
       const cfg = LOTTERY_CONFIG[type];
-      const baseDt = new Date(cfg.baseDate + 'T12:00:00');
+      const anchor = parseFlexibleDate(cfg.baseDate);
+      if (!anchor) return cfg.baseRound;
       const now = new Date();
-      if (now <= baseDt) return cfg.baseRound;
+      const todayNoon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+      if (todayNoon <= anchor) return cfg.baseRound;
 
-      const cursor = new Date(baseDt);
-      let completedDrawsAfterBase = 0;
+      let addedDraws = 0;
+      const cursor = new Date(anchor);
       let safety = 0;
-      while (safety < 5000) {
+      while (cursor < todayNoon && safety < 5000) {
         cursor.setDate(cursor.getDate() + 1);
-        safety++;
-        // 抽せん日当日の20:00以降に確定済みとみなす
-        const drawCutoff = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate(), 20, 0, 0);
-        if (drawCutoff > now) break;
-        if (cfg.drawDays.includes(cursor.getDay()) && !isLottoNewYearHoliday(cursor)) {
-          completedDrawsAfterBase++;
+        if (cfg.drawDays.includes(cursor.getDay()) && !isLotteryHoliday(cursor)) {
+          addedDraws++;
         }
+        safety++;
       }
-      return cfg.baseRound + completedDrawsAfterBase;
+      return cfg.baseRound + addedDraws;
     }
 
     function computeDrawDateForRound(type, round) {
       const cfg = LOTTERY_CONFIG[type];
       const history = APP_STATE.historyData[type] || [];
 
-      const exactRecord = history.find(item => item.round === round);
-      if (exactRecord && exactRecord.date) {
-        const parsedExact = parseFlexibleDate(exactRecord.date);
-        if (parsedExact) {
-          return formatDateWithWeekday(parsedExact);
-        }
+      const exactRecord = history.find(d => d.round === round);
+      if (exactRecord && exactRecord._parsedDate) {
+        return formatDateWithWeekday(exactRecord._parsedDate);
       }
 
       let anchorRound = cfg.baseRound;
-      let anchorDate = new Date(cfg.baseDate + 'T12:00:00');
+      let anchorDate = parseFlexibleDate(cfg.baseDate) || new Date(2026, 10, 25, 12, 0, 0);
 
-      for (let i = history.length - 1; i >= 0; i--) {
-        const parsed = parseFlexibleDate(history[i].date);
-        if (parsed) {
-          anchorRound = history[i].round;
-          anchorDate = parsed;
-          break;
+      if (history.length > 0) {
+        let bestValid = null;
+        let minDiff = Infinity;
+        for (let i = history.length - 1; i >= 0; i--) {
+          if (history[i]._parsedDate) {
+            const diff = Math.abs(history[i].round - round);
+            if (diff < minDiff) {
+              minDiff = diff;
+              bestValid = history[i];
+              if (diff <= 1) break;
+            }
+          }
+        }
+        if (bestValid) {
+          anchorRound = bestValid.round;
+          anchorDate = bestValid._parsedDate;
         }
       }
 
-      const diff = round - anchorRound;
-      if (diff === 0) return formatDateWithWeekday(anchorDate);
-
-      const step = diff > 0 ? 1 : -1;
-      let remaining = Math.abs(diff);
-      const cursor = new Date(anchorDate);
-
-      let safety = 0;
-      while (remaining > 0 && safety < 5000) {
-        cursor.setDate(cursor.getDate() + step);
-        safety++;
-        if (cfg.drawDays.includes(cursor.getDay()) && !isLottoNewYearHoliday(cursor)) {
-          remaining--;
-        }
-      }
-      return formatDateWithWeekday(cursor);
+      const computedDate = shiftDrawDate(anchorDate, round - anchorRound, cfg.drawDays);
+      return formatDateWithWeekday(computedDate);
     }
 
     function formatShortCarryover(yen) {
@@ -2865,294 +2828,6 @@
       }
       return Math.round(yen / 10000).toLocaleString() + '万';
     }
-
-    function formatYenCompact(yen) {
-      if (!yen || yen === 0) return '0円';
-      const abs = Math.abs(yen);
-      const sign = yen < 0 ? '-' : '';
-      if (abs >= 100000000) {
-        return sign + (abs / 100000000).toFixed(2) + '億円';
-      }
-      if (abs >= 10000) {
-        return sign + Math.round(abs / 10000).toLocaleString() + '万円';
-      }
-      return sign + abs.toLocaleString() + '円';
-    }
-
-    /* ================= ASTRONOMICAL VOID-OF-COURSE MOON ENGINE (JST) ================= */
-    const ASTRO_VOID_ENGINE = (function() {
-      const RAD = Math.PI / 180;
-      const DEG = 180 / Math.PI;
-      const norm360 = (a) => ((a % 360) + 360) % 360;
-
-      function getJulianDaysJ2000(utcMs) {
-        return (utcMs / 86400000) - 10957.5;
-      }
-
-      function solveKepler(M_deg, e) {
-        const M = norm360(M_deg) * RAD;
-        let E = M + e * Math.sin(M) * (1.0 + e * Math.cos(M));
-        for (let i = 0; i < 6; i++) {
-          const dE = (E - e * Math.sin(E) - M) / (1.0 - e * Math.cos(E));
-          E -= dE;
-        }
-        return E;
-      }
-
-      function getHeliocentricCoords(body, d) {
-        let N, i, w, a, e, M;
-        if (body === 'sun') {
-          N = 0.0;
-          i = 0.0;
-          w = 282.9404 + 4.70935E-5 * d;
-          a = 1.000000;
-          e = 0.016709 - 1.151E-9 * d;
-          M = 356.0470 + 0.9856002585 * d;
-        } else if (body === 'mercury') {
-          N = 48.3313 + 3.24587E-5 * d;
-          i = 7.0047 + 5.00E-8 * d;
-          w = 29.1241 + 1.01444E-5 * d;
-          a = 0.387098;
-          e = 0.205635 + 5.59E-10 * d;
-          M = 168.6562 + 4.0923344368 * d;
-        } else if (body === 'venus') {
-          N = 76.6799 + 2.46590E-5 * d;
-          i = 3.3946 + 2.75E-8 * d;
-          w = 54.8910 + 1.38374E-5 * d;
-          a = 0.723330;
-          e = 0.006773 - 1.302E-9 * d;
-          M = 48.0052 + 1.6021302244 * d;
-        } else if (body === 'mars') {
-          N = 49.5574 + 2.11081E-5 * d;
-          i = 1.8497 - 1.78E-8 * d;
-          w = 286.5016 + 2.92961E-5 * d;
-          a = 1.523688;
-          e = 0.093405 + 2.516E-9 * d;
-          M = 18.6021 + 0.5240207766 * d;
-        } else if (body === 'jupiter') {
-          N = 100.4542 + 2.76854E-5 * d;
-          i = 1.3030 - 1.557E-7 * d;
-          w = 273.8777 + 1.64505E-5 * d;
-          a = 5.20256;
-          e = 0.048498 + 4.469E-9 * d;
-          M = 19.8950 + 0.0830853001 * d;
-        } else if (body === 'saturn') {
-          N = 113.6634 + 2.38980E-5 * d;
-          i = 2.4886 - 1.081E-7 * d;
-          w = 339.3939 + 2.97661E-5 * d;
-          a = 9.55475;
-          e = 0.055546 - 9.499E-9 * d;
-          M = 316.9670 + 0.0334442282 * d;
-        }
-
-        const E = solveKepler(M, e);
-        const xv = a * (Math.cos(E) - e);
-        const yv = a * (Math.sqrt(1.0 - e * e) * Math.sin(E));
-        const v = Math.atan2(yv, xv);
-        const r = Math.sqrt(xv * xv + yv * yv);
-
-        if (body === 'sun') {
-          const lonsun = norm360(v * DEG + w);
-          return {
-            x: r * Math.cos(lonsun * RAD),
-            y: r * Math.sin(lonsun * RAD),
-            z: 0,
-            lon: lonsun
-          };
-        }
-
-        const Nrad = N * RAD;
-        const irad = i * RAD;
-        const vw = v + w * RAD;
-        const xh = r * (Math.cos(Nrad) * Math.cos(vw) - Math.sin(Nrad) * Math.sin(vw) * Math.cos(irad));
-        const yh = r * (Math.sin(Nrad) * Math.cos(vw) + Math.cos(Nrad) * Math.sin(vw) * Math.cos(irad));
-        const zh = r * (Math.sin(vw) * Math.sin(irad));
-        return { x: xh, y: yh, z: zh };
-      }
-
-      function getEclipticLongitudes(utcMs) {
-        const d = getJulianDaysJ2000(utcMs);
-
-        const Nm = (125.1228 - 0.0529538083 * d) * RAD;
-        const im = (5.1454) * RAD;
-        const wm = (318.0634 + 0.1643573223 * d) * RAD;
-        const am = 60.2666;
-        const em = 0.054900;
-        const Mm = norm360(115.3654 + 13.0649929509 * d);
-
-        const Em = solveKepler(Mm, em);
-        const xvm = am * (Math.cos(Em) - em);
-        const yvm = am * (Math.sqrt(1.0 - em * em) * Math.sin(Em));
-        const vm = Math.atan2(yvm, xvm);
-        const rm = Math.sqrt(xvm * xvm + yvm * yvm);
-
-        const xhm = rm * (Math.cos(Nm) * Math.cos(vm + wm) - Math.sin(Nm) * Math.sin(vm + wm) * Math.cos(im));
-        const yhm = rm * (Math.sin(Nm) * Math.cos(vm + wm) + Math.cos(Nm) * Math.sin(vm + wm) * Math.cos(im));
-        let moonLon = norm360(Math.atan2(yhm, xhm) * DEG);
-
-        const Ms = norm360(356.0470 + 0.9856002585 * d) * RAD;
-        const MmRad = Mm * RAD;
-        const Ls = (282.9404 + 4.70935E-5 * d) * RAD + Ms;
-        const Lm = Nm + wm + MmRad;
-        const D = Lm - Ls;
-        const F = Lm - Nm;
-
-        moonLon += -1.274 * Math.sin(MmRad - 2 * D)
-                   + 0.658 * Math.sin(2 * D)
-                   - 0.186 * Math.sin(Ms)
-                   - 0.059 * Math.sin(2 * MmRad - 2 * D)
-                   - 0.057 * Math.sin(MmRad - 2 * D + Ms)
-                   + 0.053 * Math.sin(MmRad + 2 * D)
-                   + 0.046 * Math.sin(2 * D - Ms)
-                   + 0.041 * Math.sin(MmRad - Ms)
-                   - 0.035 * Math.sin(D)
-                   - 0.031 * Math.sin(MmRad + Ms)
-                   - 0.015 * Math.sin(2 * F - 2 * D)
-                   + 0.011 * Math.sin(MmRad - 4 * D);
-        moonLon = norm360(moonLon);
-
-        const sun = getHeliocentricCoords('sun', d);
-        const planets = ['mercury', 'venus', 'mars', 'jupiter', 'saturn'].map(p => {
-          const hc = getHeliocentricCoords(p, d);
-          const xg = hc.x + sun.x;
-          const yg = hc.y + sun.y;
-          return norm360(Math.atan2(yg, xg) * DEG);
-        });
-
-        return {
-          moon: moonLon,
-          targets: [sun.lon, ...planets]
-        };
-      }
-
-      function computeVoidIntervals(rangeStartUtcMs, rangeEndUtcMs) {
-        const stepMs = 10 * 60 * 1000;
-        const scanStart = rangeStartUtcMs - 38 * 3600000;
-        const scanEnd = rangeEndUtcMs + 38 * 3600000;
-        const ASPECT_ANGLES = [0, 60, 90, 120, 180];
-
-        const samples = [];
-        for (let t = scanStart; t <= scanEnd; t += stepMs) {
-          const pos = getEclipticLongitudes(t);
-          samples.push({
-            t,
-            moon: pos.moon,
-            sign: Math.floor(pos.moon / 30),
-            targets: pos.targets
-          });
-        }
-
-        const signIngresses = [];
-        const aspectHits = [];
-
-        for (let i = 1; i < samples.length; i++) {
-          const prev = samples[i - 1];
-          const curr = samples[i];
-
-          if (prev.sign !== curr.sign) {
-            const targetBoundary = curr.sign * 30;
-            let d1 = norm360(targetBoundary - prev.moon);
-            if (d1 > 180) d1 -= 360;
-            let d2 = norm360(curr.moon - prev.moon);
-            if (d2 > 180) d2 -= 360;
-            const frac = d2 !== 0 ? Math.max(0, Math.min(1, d1 / d2)) : 0.5;
-            signIngresses.push(prev.t + frac * stepMs);
-          }
-
-          for (let pIdx = 0; pIdx < curr.targets.length; pIdx++) {
-            const diffPrev = norm360(prev.moon - prev.targets[pIdx]);
-            const diffCurr = norm360(curr.moon - curr.targets[pIdx]);
-
-            for (let aIdx = 0; aIdx < ASPECT_ANGLES.length; aIdx++) {
-              const ang = ASPECT_ANGLES[aIdx];
-              let e1 = diffPrev - ang;
-              if (e1 > 180) e1 -= 360;
-              if (e1 < -180) e1 += 360;
-
-              let e2 = diffCurr - ang;
-              if (e2 > 180) e2 -= 360;
-              if (e2 < -180) e2 += 360;
-
-              if (Math.abs(e1) < 25 && Math.abs(e2) < 25) {
-                if ((e1 <= 0 && e2 >= 0) || (e1 >= 0 && e2 <= 0)) {
-                  const denom = Math.abs(e1) + Math.abs(e2);
-                  const frac = denom > 0 ? Math.abs(e1) / denom : 0.5;
-                  aspectHits.push(prev.t + frac * stepMs);
-                }
-              }
-            }
-          }
-        }
-
-        aspectHits.sort((a, b) => a - b);
-        const intervals = [];
-
-        for (const ingressT of signIngresses) {
-          let lastAspectT = null;
-          for (let i = aspectHits.length - 1; i >= 0; i--) {
-            if (aspectHits[i] < ingressT - 60000) {
-              lastAspectT = aspectHits[i];
-              break;
-            }
-          }
-          if (lastAspectT !== null && ingressT - lastAspectT >= 120000) {
-            intervals.push({ startUtc: lastAspectT, endUtc: ingressT });
-          }
-        }
-        return intervals;
-      }
-
-      function formatJstHm(utcMs) {
-        const jst = new Date(utcMs + 9 * 3600000);
-        const hh = String(jst.getUTCHours()).padStart(2, '0');
-        const mm = String(jst.getUTCMinutes()).padStart(2, '0');
-        return `${hh}:${mm}`;
-      }
-
-      function get14DayVoidMap(startDateObj) {
-        const y0 = startDateObj.getFullYear();
-        const m0 = startDateObj.getMonth();
-        const d0 = startDateObj.getDate();
-
-        const day0StartUtc = Date.UTC(y0, m0, d0, 0, 0, 0) - 9 * 3600000;
-        const day14EndUtc = day0StartUtc + 14 * 86400000;
-        const intervals = computeVoidIntervals(day0StartUtc, day14EndUtc);
-
-        const resultList = [];
-        for (let i = 0; i < 14; i++) {
-          const dStart = day0StartUtc + i * 86400000;
-          const dEnd = dStart + 86400000;
-          const hits = [];
-
-          for (const iv of intervals) {
-            if (iv.endUtc > dStart && iv.startUtc < dEnd) {
-              let startStr = '';
-              let endStr = '';
-
-              if (iv.startUtc >= dStart) {
-                startStr = formatJstHm(iv.startUtc);
-              } else {
-                const prevJst = new Date(iv.startUtc + 9 * 3600000);
-                startStr = `前日${String(prevJst.getUTCHours()).padStart(2, '0')}:${String(prevJst.getUTCMinutes()).padStart(2, '0')}`;
-              }
-
-              if (iv.endUtc <= dEnd) {
-                endStr = formatJstHm(iv.endUtc);
-              } else {
-                const nextJst = new Date(iv.endUtc + 9 * 3600000);
-                endStr = `翌${String(nextJst.getUTCHours()).padStart(2, '0')}:${String(nextJst.getUTCMinutes()).padStart(2, '0')}`;
-              }
-
-              hits.push(`${startStr}〜${endStr}`);
-            }
-          }
-          resultList.push(hits);
-        }
-        return resultList;
-      }
-
-      return { get14DayVoidMap };
-    })();
 
     /* ================= PRECISION LUNAR & AUSPICIOUS CALENDAR (2025-2030) ================= */
     const LUNAR_NEW_MOONS = [
@@ -3180,6 +2855,241 @@
       11,12,1,2,3,4, 5,6,7,8,9,10,
       11,12
     ];
+
+    /* ================= ASTRONOMICAL LUNAR VOID-OF-COURSE ENGINE (JST) ================= */
+    const ASTRO_VOID_ENGINE = (function() {
+      const DEG = Math.PI / 180;
+      const RAD = 180 / Math.PI;
+      const norm360 = x => ((x % 360) + 360) % 360;
+      const diff180 = (a, b) => {
+        let d = Math.abs(norm360(a) - norm360(b));
+        return d > 180 ? 360 - d : d;
+      };
+
+      function getMoonLongitude(d) {
+        const N = norm360(125.1228 - 0.0529538083 * d);
+        const i = 5.1454;
+        const w = norm360(318.0634 + 0.1643573223 * d);
+        const a = 60.2666;
+        const e = 0.054900;
+        const M = norm360(115.3654 + 13.0649929509 * d);
+
+        const E = M + e * RAD * Math.sin(M * DEG) * (1.0 + e * Math.cos(M * DEG));
+        const xv = a * (Math.cos(E * DEG) - e);
+        const yv = a * (Math.sqrt(1.0 - e * e) * Math.sin(E * DEG));
+        const v = Math.atan2(yv, xv) * RAD;
+        const r = Math.sqrt(xv * xv + yv * yv);
+
+        const xh = r * (Math.cos(N * DEG) * Math.cos((v + w) * DEG) - Math.sin(N * DEG) * Math.sin((v + w) * DEG) * Math.cos(i * DEG));
+        const yh = r * (Math.sin(N * DEG) * Math.cos((v + w) * DEG) + Math.cos(N * DEG) * Math.sin((v + w) * DEG) * Math.cos(i * DEG));
+        let lon = norm360(Math.atan2(yh, xh) * RAD);
+
+        const Ms = norm360(356.0470 + 0.9856002585 * d);
+        const ws = norm360(282.9404 + 4.70935E-5 * d);
+        const Ls = norm360(Ms + ws);
+        const Lm = norm360(N + w + M);
+        const D = norm360(Lm - Ls);
+        const F = norm360(Lm - N);
+
+        lon += -1.274 * Math.sin((M - 2 * D) * DEG)
+               + 0.658 * Math.sin(2 * D * DEG)
+               - 0.186 * Math.sin(Ms * DEG)
+               - 0.059 * Math.sin((2 * M - 2 * D) * DEG)
+               - 0.057 * Math.sin((M - 2 * D + Ms) * DEG)
+               + 0.053 * Math.sin((M + 2 * D) * DEG)
+               + 0.046 * Math.sin((2 * D - Ms) * DEG)
+               + 0.041 * Math.sin((M - Ms) * DEG)
+               - 0.035 * Math.sin(D * DEG)
+               - 0.031 * Math.sin((M + Ms) * DEG)
+               - 0.015 * Math.sin((2 * F - 2 * D) * DEG)
+               + 0.011 * Math.sin((M - 4 * D) * DEG);
+
+        return norm360(lon);
+      }
+
+      function getSunAndPlanetLongitudes(d) {
+        const ws = norm360(282.9404 + 4.70935E-5 * d);
+        const es = 0.016709 - 1.151E-9 * d;
+        const Ms = norm360(356.0470 + 0.9856002585 * d);
+        const Es = Ms + es * RAD * Math.sin(Ms * DEG) * (1.0 + es * Math.cos(Ms * DEG));
+        const xvs = Math.cos(Es * DEG) - es;
+        const yvs = Math.sqrt(1.0 - es * es) * Math.sin(Es * DEG);
+        const vs = Math.atan2(yvs, xvs) * RAD;
+        const rs = Math.sqrt(xvs * xvs + yvs * yvs);
+        const sunLon = norm360(vs + ws);
+        const xs = rs * Math.cos(sunLon * DEG);
+        const ys = rs * Math.sin(sunLon * DEG);
+
+        const planets = [
+          { N: 48.3313 + 3.24587E-5 * d, i: 7.0047 + 5.00E-8 * d, w: 29.1241 + 1.01444E-5 * d, a: 0.387098, e: 0.205635 + 5.59E-10 * d, M: 168.6562 + 4.0923344368 * d },
+          { N: 76.6799 + 2.46590E-5 * d, i: 3.3946 + 2.75E-8 * d, w: 54.8910 + 1.38374E-5 * d, a: 0.723330, e: 0.006773 - 1.302E-9 * d, M: 48.0052 + 1.6021302244 * d },
+          { N: 49.5574 + 2.11081E-5 * d, i: 1.8497 - 1.78E-8 * d, w: 286.5016 + 2.92961E-5 * d, a: 1.523688, e: 0.093405 + 2.516E-9 * d, M: 18.6021 + 0.5240207766 * d },
+          { N: 100.4542 + 2.76854E-5 * d, i: 1.3030 - 1.557E-7 * d, w: 273.8777 + 1.64505E-5 * d, a: 5.20256, e: 0.048498 + 4.469E-9 * d, M: 19.8950 + 0.0830853001 * d },
+          { N: 113.6634 + 2.38980E-5 * d, i: 2.4886 - 1.081E-7 * d, w: 339.3939 + 2.97661E-5 * d, a: 9.55475, e: 0.055546 - 9.499E-9 * d, M: 316.9670 + 0.0334442282 * d }
+        ];
+
+        const geoLons = [sunLon];
+        for (let p of planets) {
+          const N = norm360(p.N);
+          const w = norm360(p.w);
+          const M = norm360(p.M);
+          let E = M + p.e * RAD * Math.sin(M * DEG) * (1.0 + p.e * Math.cos(M * DEG));
+          E = E - (E - p.e * RAD * Math.sin(E * DEG) - M) / (1.0 - p.e * Math.cos(E * DEG));
+          const xv = p.a * (Math.cos(E * DEG) - p.e);
+          const yv = p.a * (Math.sqrt(1.0 - p.e * p.e) * Math.sin(E * DEG));
+          const v = Math.atan2(yv, xv) * RAD;
+          const r = Math.sqrt(xv * xv + yv * yv);
+          const xh = r * (Math.cos(N * DEG) * Math.cos((v + w) * DEG) - Math.sin(N * DEG) * Math.sin((v + w) * DEG) * Math.cos(p.i * DEG));
+          const yh = r * (Math.sin(N * DEG) * Math.cos((v + w) * DEG) + Math.cos(N * DEG) * Math.sin((v + w) * DEG) * Math.cos(p.i * DEG));
+          const xg = xh + xs;
+          const yg = yh + ys;
+          geoLons.push(norm360(Math.atan2(yg, xg) * RAD));
+        }
+        return geoLons;
+      }
+
+      const ASPECTS = [0, 60, 90, 120, 180];
+      const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
+
+      function getDFromMs(utcMs) {
+        return (utcMs - J2000_MS) / 86400000;
+      }
+
+      function refineIngress(t0, t1) {
+        const s0 = Math.floor(getMoonLongitude(getDFromMs(t0)) / 30);
+        let lo = t0, hi = t1;
+        for (let i = 0; i < 16; i++) {
+          const mid = (lo + hi) / 2;
+          const sm = Math.floor(getMoonLongitude(getDFromMs(mid)) / 30);
+          if (sm === s0) lo = mid; else hi = mid;
+        }
+        return (lo + hi) / 2;
+      }
+
+      function refineAspect(t0, t1, bodyIdx, asp) {
+        let lo = t0, hi = t1;
+        for (let i = 0; i < 16; i++) {
+          const m1 = lo + (hi - lo) / 3;
+          const m2 = hi - (hi - lo) / 3;
+          const d1 = getDFromMs(m1);
+          const d2 = getDFromMs(m2);
+          const err1 = Math.abs(diff180(getMoonLongitude(d1), getSunAndPlanetLongitudes(d1)[bodyIdx]) - asp);
+          const err2 = Math.abs(diff180(getMoonLongitude(d2), getSunAndPlanetLongitudes(d2)[bodyIdx]) - asp);
+          if (err1 < err2) hi = m2; else lo = m1;
+        }
+        return (lo + hi) / 2;
+      }
+
+      function computeVoidWindowsForRange(startUtcMs, endUtcMs) {
+        const stepMs = 15 * 60 * 1000;
+        const events = [];
+
+        let prevT = startUtcMs;
+        let prevD = getDFromMs(prevT);
+        let prevMoon = getMoonLongitude(prevD);
+        let prevBodies = getSunAndPlanetLongitudes(prevD);
+        let prevSign = Math.floor(prevMoon / 30);
+        let prevDiffs = prevBodies.map(b => diff180(prevMoon, b));
+
+        for (let t = startUtcMs + stepMs; t <= endUtcMs; t += stepMs) {
+          const d = getDFromMs(t);
+          const moon = getMoonLongitude(d);
+          const bodies = getSunAndPlanetLongitudes(d);
+          const sign = Math.floor(moon / 30);
+          const diffs = bodies.map(b => diff180(moon, b));
+
+          if (sign !== prevSign) {
+            events.push({ type: 'ingress', time: refineIngress(prevT, t) });
+          }
+
+          for (let bi = 0; bi < bodies.length; bi++) {
+            const d0 = prevDiffs[bi];
+            const d1 = diffs[bi];
+            for (let asp of ASPECTS) {
+              if ((d0 <= asp && d1 >= asp) || (d0 >= asp && d1 <= asp)) {
+                if (Math.abs(d1 - d0) < 25) {
+                  events.push({ type: 'aspect', time: refineAspect(prevT, t, bi, asp) });
+                }
+              }
+            }
+          }
+
+          prevT = t;
+          prevSign = sign;
+          prevDiffs = diffs;
+        }
+
+        events.sort((a, b) => a.time - b.time);
+
+        const windows = [];
+        let lastAspectTime = null;
+        for (let ev of events) {
+          if (ev.type === 'aspect') {
+            lastAspectTime = ev.time;
+          } else if (ev.type === 'ingress' && lastAspectTime !== null) {
+            if (ev.time - lastAspectTime >= 2 * 60 * 1000) {
+              windows.push({ start: lastAspectTime, end: ev.time });
+            }
+            lastAspectTime = null;
+          }
+        }
+        return windows;
+      }
+
+      let cachedRangeKey = '';
+      let cachedWindows = [];
+
+      function getVoidSummaryForJstDay(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = dateObj.getMonth();
+        const day = dateObj.getDate();
+
+        const dayStartUtc = Date.UTC(y, m, day, 0, 0, 0) - 9 * 3600000;
+        const dayEndUtc = dayStartUtc + 24 * 3600000;
+
+        const baseToday = new Date();
+        const scanStart = Date.UTC(baseToday.getFullYear(), baseToday.getMonth(), baseToday.getDate() - 4, 0, 0, 0) - 9 * 3600000;
+        const scanEnd = Date.UTC(baseToday.getFullYear(), baseToday.getMonth(), baseToday.getDate() + 18, 0, 0, 0) - 9 * 3600000;
+        const rKey = `${scanStart}_${scanEnd}`;
+
+        if (cachedRangeKey !== rKey) {
+          cachedWindows = computeVoidWindowsForRange(scanStart, scanEnd);
+          cachedRangeKey = rKey;
+        }
+
+        const overlapping = cachedWindows.filter(w => w.end > dayStartUtc && w.start < dayEndUtc);
+        if (overlapping.length === 0) {
+          return { hasVoid: false, text: '✨ なし（終日購入吉）' };
+        }
+
+        const fmtJst = (utcMs, isEnd) => {
+          const jst = new Date(utcMs + 9 * 3600000);
+          const hh = String(jst.getUTCHours()).padStart(2, '0');
+          const mm = String(jst.getUTCMinutes()).padStart(2, '0');
+          const jY = jst.getUTCFullYear();
+          const jM = jst.getUTCMonth();
+          const jD = jst.getUTCDate();
+
+          if (jY === y && jM === m && jD === day) {
+            return `${hh}:${mm}`;
+          }
+          const thisMid = Date.UTC(y, m, day);
+          const evMid = Date.UTC(jY, jM, jD);
+          if (evMid < thisMid) {
+            return `前日${hh}:${mm}`;
+          }
+          if (isEnd && hh === '00' && mm === '00' && (evMid - thisMid === 86400000)) {
+            return '24:00';
+          }
+          return `翌${hh}:${mm}`;
+        };
+
+        const parts = overlapping.map(w => `⚠️ ${fmtJst(w.start, false)}〜${fmtJst(w.end, true)}`);
+        return { hasVoid: true, text: parts.join(' / ') };
+      }
+
+      return { getVoidSummaryForJstDay };
+    })();
 
     function getAuspiciousInfoForDate(dateObj) {
       const y = dateObj.getFullYear();
@@ -3275,24 +3185,24 @@
 
       const dow = dateObj.getDay();
       const draws = [];
-      if (!isLottoNewYearHoliday(dateObj)) {
-        if (dow === 1) {
-          draws.push({ name: 'ロト6', major: true });
-          draws.push({ name: 'N3・N4', major: false });
-        } else if (dow === 2) {
-          draws.push({ name: 'ミニロト', major: true });
-          draws.push({ name: 'N3・N4', major: false });
-        } else if (dow === 3) {
-          draws.push({ name: 'ビンゴ5', major: true });
-          draws.push({ name: 'N3・N4', major: false });
-        } else if (dow === 4) {
-          draws.push({ name: 'ロト6', major: true });
-          draws.push({ name: 'N3・N4', major: false });
-        } else if (dow === 5) {
-          draws.push({ name: 'ロト7', major: true });
-          draws.push({ name: 'N3・N4', major: false });
-        }
+      if (dow === 1) {
+        draws.push({ name: 'ロト6', major: true });
+        draws.push({ name: 'N3・N4', major: false });
+      } else if (dow === 2) {
+        draws.push({ name: 'ミニロト', major: true });
+        draws.push({ name: 'N3・N4', major: false });
+      } else if (dow === 3) {
+        draws.push({ name: 'ビンゴ5', major: true });
+        draws.push({ name: 'N3・N4', major: false });
+      } else if (dow === 4) {
+        draws.push({ name: 'ロト6', major: true });
+        draws.push({ name: 'N3・N4', major: false });
+      } else if (dow === 5) {
+        draws.push({ name: 'ロト7', major: true });
+        draws.push({ name: 'N3・N4', major: false });
       }
+
+      const voidInfo = ASTRO_VOID_ENGINE.getVoidSummaryForJstDay(dateObj);
 
       return {
         kanshi,
@@ -3300,12 +3210,13 @@
         rokuyo,
         tags,
         moonTags,
-        draws
+        draws,
+        voidInfo
       };
     }
 
     /* ================= STANDALONE ARCHIVE GENERATOR ================= */
-    function generateSingleArchiveRecord(type, round) {
+    function generateSyntheticDrawRecord(type, round, anchorRound, anchorDate) {
       const cfg = LOTTERY_CONFIG[type];
       const rng = mulberry32(stringToSeed(`archive_${type}_${round}`));
       let main = [];
@@ -3337,9 +3248,11 @@
         carryover = Math.floor(baseCo + rng() * 520000000);
       }
 
+      const parsedDate = shiftDrawDate(anchorDate, round - anchorRound, cfg.drawDays);
       return {
         round,
-        date: computeDrawDateForRound(type, round),
+        date: formatDateWithWeekday(parsedDate),
+        _parsedDate: parsedDate,
         main,
         bonus,
         carryover,
@@ -3348,21 +3261,55 @@
     }
 
     function generateFallbackArchive(type) {
+      const cfg = LOTTERY_CONFIG[type];
       const dynamicTarget = estimateDynamicBaseRound(type);
       const list = [];
-      const count = Math.min(dynamicTarget - 1, 520);
-      const startRound = Math.max(1, dynamicTarget - count);
+      const count = Math.min(dynamicTarget - 1, SLIDING_LEARNING_WINDOW);
+      const startRound = dynamicTarget - count;
+      const baseAnchorDate = parseFlexibleDate(cfg.baseDate) || new Date(2026, 10, 25, 12, 0, 0);
 
       for (let r = startRound; r < dynamicTarget; r++) {
-        list.push(generateSingleArchiveRecord(type, r));
+        list.push(generateSyntheticDrawRecord(type, r, cfg.baseRound, baseAnchorDate));
       }
-      return { list, targetRound: dynamicTarget };
+      return list;
+    }
+
+    function prewarmAllOfficialSnapshots(verifiedCloud = false) {
+      Object.keys(LOTTERY_CONFIG).forEach(type => {
+        const target = APP_STATE.targetRounds[type];
+        const history = APP_STATE.historyData[type] || [];
+        const minRound = history.length > 0 ? history[0].round : Math.max(1, target - 30);
+        const startWarm = Math.max(minRound, target - 30);
+
+        for (let r = startWarm; r <= target; r++) {
+          const isTargetRound = (r === target);
+          const hasCarryover = resolveCarryoverForRound(type, r);
+
+          const existingStd = getSavedOfficialSnapshot(type, r, false);
+          const shouldOverwriteStd = !existingStd
+            || (verifiedCloud && isTargetRound && (!existingStd.verifiedCloud || existingStd.hasCarryover !== hasCarryover));
+
+          if (shouldOverwriteStd) {
+            const recs = computeOfficialRecommendationsCore(type, r, false);
+            saveOfficialSnapshot(type, r, false, recs, hasCarryover, verifiedCloud);
+          }
+
+          if (type === 'numbers3') {
+            const existingMini = getSavedOfficialSnapshot(type, r, true);
+            const shouldOverwriteMini = !existingMini
+              || (verifiedCloud && isTargetRound && !existingMini.verifiedCloud);
+
+            if (shouldOverwriteMini) {
+              const miniRecs = computeOfficialRecommendationsCore(type, r, true);
+              saveOfficialSnapshot(type, r, true, miniRecs, false, verifiedCloud);
+            }
+          }
+        }
+      });
     }
 
     /* ================= CLOUD SYNC & STORAGE ================= */
     async function initializeData() {
-      loadOfficialSnapshots();
-
       try {
         const savedTickets = localStorage.getItem('lottery_pred_tickets_v2');
         if (savedTickets) {
@@ -3411,16 +3358,12 @@
       }
 
       Object.keys(LOTTERY_CONFIG).forEach(type => {
-        const fb = generateFallbackArchive(type);
-        APP_STATE.historyData[type] = fb.list;
-        APP_STATE.targetRounds[type] = fb.targetRound;
+        const dynTarget = estimateDynamicBaseRound(type);
+        APP_STATE.historyData[type] = generateFallbackArchive(type);
+        APP_STATE.targetRounds[type] = dynTarget;
       });
-      ['loto6', 'loto7'].forEach(k => {
-        const list = APP_STATE.historyData[k] || [];
-        const latestPastDraw = list.length > 0 ? list[list.length - 1] : null;
-        const amt = latestPastDraw ? (latestPastDraw.carryover || 0) : 0;
-        APP_STATE.carryoverInfo[k] = { amount: amt, short: formatShortCarryover(amt) };
-      });
+
+      prewarmAllOfficialSnapshots(false);
 
       try {
         const resp = await fetch('./lottery_history.json?v=' + Date.now(), { cache: 'no-store' });
@@ -3428,18 +3371,20 @@
           const json = await resp.json();
           if (json) {
             Object.keys(LOTTERY_CONFIG).forEach(type => {
+              const cfg = LOTTERY_CONFIG[type];
               const remoteList = Array.isArray(json[type]) ? json[type] : (json.lotteries && json.lotteries[type]);
               if (Array.isArray(remoteList) && remoteList.length > 0) {
-                const normalized = remoteList.map(item => {
+                const rawItems = remoteList.map(item => {
                   const rawNums = item.numbers || item.main || [];
                   const coExactStr = item.carryoverExact || '';
                   const coNumeric = item.carryover && typeof item.carryover === 'number'
                     ? item.carryover
                     : Number(String(coExactStr).replace(/[^\d]/g, '')) || 0;
-                  const parsedDt = parseFlexibleDate(item.date);
+                  const parsedDate = parseFlexibleDate(item.date);
                   return {
                     round: Number(item.round),
-                    date: parsedDt ? formatDateWithWeekday(parsedDt) : '',
+                    rawDate: item.date || '',
+                    _parsedDate: parsedDate,
                     main: rawNums.map(Number),
                     bonus: Array.isArray(item.bonus) ? item.bonus.map(Number) : [],
                     carryover: coNumeric,
@@ -3447,36 +3392,47 @@
                   };
                 }).sort((a, b) => a.round - b.round);
 
-                // JSON収録データの最新回号と現在日時から算出した最新確定回を比較
-                const continuousMap = new Map();
-                normalized.forEach(item => continuousMap.set(item.round, item));
-
-                const remoteMaxRound = normalized[normalized.length - 1].round;
-                const dynamicExpectedTarget = estimateDynamicBaseRound(type);
-                const minExpectedPastRound = Math.max(LOTTERY_CONFIG[type].baseRound - 1, dynamicExpectedTarget - 1);
-                const finalPastRound = Math.max(remoteMaxRound, minExpectedPastRound);
-
-                // 学習母数が最大550回（または第1回からの全回数）となるよう開始回号を決定
-                const targetCumulativeCount = Math.min(finalPastRound, 550);
-                const startRound = Math.max(1, finalPastRound - targetCumulativeCount + 1);
-
-                const filledList = [];
-                APP_STATE.historyData[type] = filledList;
-
-                for (let r = startRound; r <= finalPastRound; r++) {
-                  if (continuousMap.has(r)) {
-                    const rec = continuousMap.get(r);
-                    if (!rec.date) {
-                      rec.date = computeDrawDateForRound(type, r);
-                    }
-                    filledList.push(rec);
-                  } else {
-                    filledList.push(generateSingleArchiveRecord(type, r));
+                let validAnchorRound = cfg.baseRound;
+                let validAnchorDate = parseFlexibleDate(cfg.baseDate) || new Date(2026, 10, 25, 12, 0, 0);
+                for (let i = rawItems.length - 1; i >= 0; i--) {
+                  if (rawItems[i]._parsedDate) {
+                    validAnchorRound = rawItems[i].round;
+                    validAnchorDate = rawItems[i]._parsedDate;
+                    break;
                   }
                 }
 
-                const latestPast = filledList[filledList.length - 1].round;
-                APP_STATE.targetRounds[type] = latestPast + 1;
+                const byRoundMap = new Map();
+                rawItems.forEach(item => {
+                  const resolvedDateObj = item._parsedDate || shiftDrawDate(validAnchorDate, item.round - validAnchorRound, cfg.drawDays);
+                  byRoundMap.set(item.round, {
+                    round: item.round,
+                    date: formatDateWithWeekday(resolvedDateObj),
+                    _parsedDate: resolvedDateObj,
+                    main: item.main,
+                    bonus: item.bonus,
+                    carryover: item.carryover,
+                    carryoverShort: item.carryoverShort
+                  });
+                });
+
+                const expectedLatestPast = estimateDynamicBaseRound(type) - 1;
+                const latestRemoteRound = rawItems[rawItems.length - 1].round;
+                const finalPastRound = Math.max(latestRemoteRound, expectedLatestPast);
+                const targetCumulativeCount = Math.min(finalPastRound, SLIDING_LEARNING_WINDOW);
+                const startCumulativeRound = Math.max(1, finalPastRound - targetCumulativeCount + 1);
+
+                const filledList = [];
+                for (let r = startCumulativeRound; r <= finalPastRound; r++) {
+                  if (byRoundMap.has(r)) {
+                    filledList.push(byRoundMap.get(r));
+                  } else {
+                    filledList.push(generateSyntheticDrawRecord(type, r, validAnchorRound, validAnchorDate));
+                  }
+                }
+
+                APP_STATE.historyData[type] = filledList;
+                APP_STATE.targetRounds[type] = finalPastRound + 1;
               }
             });
 
@@ -3495,14 +3451,12 @@
               }
             });
             APP_STATE.isCloudSynced = true;
+            prewarmAllOfficialSnapshots(true);
           }
         }
       } catch (e) {
         APP_STATE.isCloudSynced = false;
       }
-
-      // 全6種すべての次回対象回および直近過去回の公式本命を一括生成・二段階安全ロック
-      prewarmAllOfficialSnapshots();
 
       const currentTarget = APP_STATE.targetRounds[APP_STATE.currentType];
       const minAvail = APP_STATE.historyData[APP_STATE.currentType]?.[0]?.round ?? (currentTarget - 100);
@@ -3541,14 +3495,14 @@
       const totalRecords = APP_STATE.historyData[APP_STATE.currentType]?.length || 0;
       if (APP_STATE.isCloudSynced) {
         dot.classList.remove('local');
-        label.textContent = `クラウド自動同期済（全${totalRecords}回累積学習中）`;
+        label.textContent = `クラウド自動同期済（直近${totalRecords}回学習中）`;
       } else {
         dot.classList.add('local');
-        label.textContent = `スタンドアロン稼働中（全${totalRecords}回累積学習済）`;
+        label.textContent = `スタンドアロン稼働中（直近${totalRecords}回学習済）`;
       }
     }
 
-    /* ================= HYBRID SELF-EVOLVING STATISTICAL ENGINE (LAST-DIGIT SYNC & EXTREME SUM GUARD) ================= */
+    /* ================= HYBRID STATISTICAL ENGINE (WITH HOT-15, BONUS PROMOTE & LAST-DIGIT SYNC) ================= */
     function countConsecutivePairs(arr, isSortedGame) {
       if (arr.length < 2) return 0;
       let pairs = 0;
@@ -3566,18 +3520,15 @@
     }
 
     function countMatchingLastDigits(arr) {
-      const counts = Array(10).fill(0);
-      for (let i = 0; i < arr.length; i++) {
-        if (typeof arr[i] === 'number') {
-          counts[arr[i] % 10]++;
-        }
-      }
+      const modCount = new Map();
+      arr.forEach(n => {
+        const d = n % 10;
+        modCount.set(d, (modCount.get(d) || 0) + 1);
+      });
       let pairs = 0;
-      for (let d = 0; d < 10; d++) {
-        if (counts[d] >= 2) {
-          pairs += (counts[d] - 1);
-        }
-      }
+      modCount.forEach(cnt => {
+        if (cnt >= 2) pairs += (cnt - 1);
+      });
       return pairs;
     }
 
@@ -3604,7 +3555,6 @@
       const freqHot15 = {};
       const bonusFreqAll = {};
       const bonusFreqRecent = {};
-      const lastDigitFreqRecent = Array(10).fill(0);
       const lastSeenIndex = {};
       const avgInterval = {};
       const currentDrought = {};
@@ -3672,7 +3622,6 @@
         }
         draw.main.forEach((num, posIdx) => {
           freqRecent[num] = (freqRecent[num] || 0) + 1;
-          lastDigitFreqRecent[num % 10]++;
           if ((type === 'numbers3' || type === 'numbers4') && posIdx < cfg.pick) {
             posFreqRecent[posIdx][num]++;
           }
@@ -3733,6 +3682,8 @@
       const allDupRate = totalCount > 0 ? (duplicateDrawsAllCount / totalCount) : defaultDupRate;
       const recentDupRate = recentDraws.length > 0 ? (duplicateDrawsRecentCount / recentDraws.length) : allDupRate;
 
+      const lastBonusSet = new Set(lastDraw && Array.isArray(lastDraw.bonus) ? lastDraw.bonus : []);
+
       return {
         totalCount,
         recentCount: recentDraws.length,
@@ -3741,7 +3692,7 @@
         freqHot15,
         bonusFreqAll,
         bonusFreqRecent,
-        lastDigitFreqRecent,
+        lastBonusSet,
         avgInterval,
         currentDrought,
         reboundRatio,
@@ -3762,64 +3713,30 @@
       };
     }
 
-    function resolveCarryoverForRound(type, round) {
-      if (type !== 'loto6' && type !== 'loto7') return false;
-      const isTarget = round === APP_STATE.targetRounds[type];
-      if (isTarget) {
-        return (APP_STATE.carryoverInfo[type]?.amount || 0) > 0;
-      }
-      const history = APP_STATE.historyData[type] || [];
-      const prevDraw = history.find(d => d.round === round - 1);
-      if (prevDraw && typeof prevDraw.carryover === 'number' && prevDraw.carryover > 0) {
-        return true;
-      }
-      const thisDraw = history.find(d => d.round === round);
-      if (thisDraw && typeof thisDraw.carryover === 'number' && thisDraw.carryover > 0) {
-        return true;
-      }
-      return false;
-    }
-
-    function computeOfficialRecommendationsCore(type, round, forceMiniFlag, deferPersist = false, forceRecalculate = false) {
-      const snapshotKey = `${type}_${forceMiniFlag ? 'mini_' : ''}${round}`;
-      if (!forceRecalculate) {
-        const saved = getSavedSnapshotItems(snapshotKey);
-        if (saved && saved.items.length > 0) {
-          return saved.items.map(item => ({
-            ...item,
-            numbers: [...item.numbers],
-            isFromSnapshot: true,
-            isCloudLocked: saved.verifiedCloud
-          }));
-        }
-      }
-
-      const recs = buildRecommendationsByAlgorithm(type, round, false, 0, forceMiniFlag);
-      const statsCount = recs[0]?.learnedCount || 0;
-      if (statsCount > 0) {
-        saveOfficialSnapshot(snapshotKey, recs, APP_STATE.isCloudSynced, deferPersist);
-        return recs.map(item => ({
-          ...item,
-          numbers: [...item.numbers],
-          isFromSnapshot: true,
-          isCloudLocked: APP_STATE.isCloudSynced
-        }));
-      }
-      return recs;
+    function computeOfficialRecommendationsCore(type, round, isMiniSpecial) {
+      return generateThreeRecommendationsInternal(type, round, false, 0, isMiniSpecial, true);
     }
 
     function generateThreeRecommendations(type, round, isCustom, customOffset) {
       const isMiniSpecial = (type === 'numbers3' && APP_STATE.n3MiniMode);
       if (!isCustom) {
-        return computeOfficialRecommendationsCore(type, round, isMiniSpecial, false, false);
+        const cached = getSavedOfficialSnapshot(type, round, isMiniSpecial);
+        if (cached && Array.isArray(cached.recs) && cached.recs.length > 0) {
+          return cached.recs.map(r => ({ ...r, isLockedSnapshot: true }));
+        }
+        const freshRecs = computeOfficialRecommendationsCore(type, round, isMiniSpecial);
+        const hasCarryover = resolveCarryoverForRound(type, round);
+        saveOfficialSnapshot(type, round, isMiniSpecial, freshRecs, hasCarryover, APP_STATE.isCloudSynced);
+        return freshRecs.map(r => ({ ...r, isLockedSnapshot: true }));
       }
-      return buildRecommendationsByAlgorithm(type, round, true, customOffset, isMiniSpecial);
+      return generateThreeRecommendationsInternal(type, round, true, customOffset, isMiniSpecial, false);
     }
 
-    function buildRecommendationsByAlgorithm(type, round, isCustom, customOffset, isMiniSpecial) {
+    function generateThreeRecommendationsInternal(type, round, isCustom, customOffset, forcedMiniFlag, skipSnapshotLookup) {
       const cfg = LOTTERY_CONFIG[type];
       const stats = analyzeCumulativeStats(type, round);
       const cond = APP_STATE.conditions[type];
+      const isMiniSpecial = typeof forcedMiniFlag === 'boolean' ? forcedMiniFlag : (type === 'numbers3' && APP_STATE.n3MiniMode);
       const isNumbersGame = (type === 'numbers3' || type === 'numbers4') && !isMiniSpecial;
       const hasCarryover = resolveCarryoverForRound(type, round);
 
@@ -3828,12 +3745,12 @@
         models = [
           {
             rank: '第1推奨',
-            title: '【ストレート本命】超短期15回波×風車盤スライド',
+            title: '【ストレート本命】風車盤・裏数字＆超短期融合',
             mode: 'straight_wheel'
           },
           {
             rank: '第2推奨',
-            title: '【ボックス・セット網羅】実測重複＆裏数字クロス',
+            title: '【ボックス・セット網羅】実測重複＆黄金比構成',
             mode: 'box_harmony'
           },
           {
@@ -3846,7 +3763,7 @@
         models = [
           {
             rank: '第1推奨',
-            title: '【31数字高密度】ボーナス昇格×末尾シンクロ本命',
+            title: '【31数字高密度】ボーナス昇格×ホット順張り本命',
             mode: 'hybrid'
           },
           {
@@ -3856,7 +3773,7 @@
           },
           {
             rank: '第3推奨',
-            title: '【トレンド黄金比】直近サム平均×網羅バランス',
+            title: '【トレンド黄金比】直近サム平均×末尾シンクロ',
             mode: 'harmony'
           }
         ];
@@ -3864,19 +3781,19 @@
         models = [
           {
             rank: '第1推奨',
-            title: isMiniSpecial ? '【ミニ特化】下2桁・超短期風車スライド本命' : 'ボーナス昇格 × 末尾シンクロ・ホット融合',
+            title: isMiniSpecial ? '【ミニ特化】下2桁・風車バイアス×超短期融合' : 'ボーナス昇格 × ホット順張り融合本命',
             mode: 'hybrid'
           },
           {
             rank: '第2推奨',
-            title: isMiniSpecial ? '【ミニ特化】下2桁・未出現周期リバウンド' : '全期間未出現周期・リバウンドモデル',
+            title: isMiniSpecial ? '【ミニ特化】下2桁・未出現周期リバウンド' : '未出現周期・リバウンド逆張りモデル',
             mode: 'rebound'
           },
           {
             rank: '第3推奨',
             title: isMiniSpecial
               ? '【ミニ特化】下2桁・最新トレンド黄金比'
-              : (hasCarryover ? '👑CO独り占め戦略・高数字帯シフトモデル' : '最新トレンド＆ボーナス連動バランス'),
+              : (hasCarryover ? '👑CO独り占め戦略・高数字帯シフトモデル' : '最新トレンド＆末尾シンクロ黄金比'),
             mode: 'harmony'
           }
         ];
@@ -3887,7 +3804,7 @@
       const baseRecs = models.map((model, mIdx) => {
         const useCoBoost = hasCarryover && model.mode === 'harmony';
         const seedStr = isCustom
-          ? `custom_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_off${customOffset}_${JSON.stringify(cond)}`
+          ? `custom_v3_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_off${customOffset}_${JSON.stringify(cond)}`
           : `official_v3_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_n${stats.totalCount}_co${useCoBoost ? 1 : 0}`;
         const rng = mulberry32(stringToSeed(seedStr));
 
@@ -3913,6 +3830,7 @@
             for (let n = minV; n <= maxV; n++) {
               if (n === exclVal) continue;
               const allCount = stats.freqAll[n] || 0;
+              const hot15Count = stats.freqHot15[n] || 0;
               const convergenceGap = Math.max(0.25, 1 + (expectedSlotCount - allCount) / Math.max(8, expectedSlotCount));
               const recRate = (stats.freqRecent[n] || 0) / Math.max(1, stats.recentCount);
               const rebScore = stats.reboundRatio[n] || 1.0;
@@ -3921,11 +3839,11 @@
 
               let weight = 1.0;
               if (model.mode === 'hybrid') {
-                weight = convergenceGap * (1 + recRate * 2.2) * isPull * isSlide;
+                weight = convergenceGap * (1 + recRate * 2.0 + hot15Count * 0.16) * isPull * isSlide;
               } else if (model.mode === 'rebound') {
                 weight = Math.pow(Math.max(0.5, rebScore), 1.45);
               } else {
-                weight = (1 + recRate * 2.5) * isSlide;
+                weight = (1 + recRate * 2.3 + hot15Count * 0.14) * isSlide;
               }
               candidates.push({ n, weight });
             }
@@ -3940,7 +3858,7 @@
           const targetSum = model.mode === 'harmony' ? stats.recentMeanSum : stats.dynamicMeanSum;
           const targetConsec = model.mode === 'hybrid' ? 1 : 0;
 
-          for (let attempt = 0; attempt < 80; attempt++) {
+          for (let attempt = 0; attempt < 75; attempt++) {
             const temp = [];
             for (let slot = 0; slot < 8; slot++) {
               temp.push(weightedPick(slotPools[slot], rng).n);
@@ -3951,8 +3869,7 @@
             const odds = temp.filter(x => x % 2 === 1).length;
             const sumDiff = Math.abs(sum - targetSum);
             const oddDiff = Math.abs(odds - 4);
-            const extremeSumPenalty = (sum < cfg.sumHardBounds[0] || sum > cfg.sumHardBounds[1]) ? 25.0 : 0;
-            const penalty = sumDiff * 1.15 + Math.abs(consec - targetConsec) * 5.0 + oddDiff * 2.2 + extremeSumPenalty;
+            const penalty = sumDiff * 1.15 + Math.abs(consec - targetConsec) * 5.0 + oddDiff * 2.2;
 
             if (penalty < bestScore) {
               bestScore = penalty;
@@ -3963,9 +3880,9 @@
 
           const consecCount = countConsecutivePairs(numbers, false);
           rationale = model.mode === 'hybrid'
-            ? `全${stats.totalCount}回の長期出現率乖離スコアに、直近30回の引っ張り・隣数字相関とサム中央値（${stats.dynamicMeanSum}）を融合した進化本命盤面。`
+            ? `直近${stats.totalCount}回の出現率乖離に、超短期15回ホット波・引っ張り・隣数字相関とサム中央値（${stats.dynamicMeanSum}）を融合した進化本命盤面。`
             : model.mode === 'rebound'
-            ? `全${stats.totalCount}回の蓄積データから各枠の実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を優先抽出した反発狙い盤面。`
+            ? `直近${stats.totalCount}回の蓄積データから各枠の実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を優先抽出した反発狙い盤面。`
             : `直近30回の当選サム移動平均（${stats.recentMeanSum}）と奇偶黄金比・隣接連番（${consecCount}組）の偏りをリアルタイム補正した最適バランス盤面。`;
 
         } else if (isMiniSpecial) {
@@ -3979,21 +3896,22 @@
             for (let d = 0; d <= 9; d++) {
               if (excludeSet.has(d)) continue;
               const pAll = stats.posFreqAll[pos][d] || 0;
+              const pRec = stats.posFreqRecent[pos][d] || 0;
               const pHot15 = stats.posFreqHot15[pos][d] || 0;
-              const pGap = Math.max(0.3, 1 + (expectedPosCount - pAll) / Math.max(12, expectedPosCount));
+              const pGap = Math.max(0.25, 1 + (expectedPosCount - pAll) / Math.max(8, expectedPosCount));
               const pReb = stats.posRebound[pos][d] || 1.0;
               const lastPosDigit = stats.lastDraw ? stats.lastDraw.main[pos] : -99;
-              const isPosPull = (lastPosDigit === d) ? 1.48 : 1.0;
-              const isPosSlide = isCircularWheelAdjacent(lastPosDigit, d) ? 1.38 : 1.0;
-              const isPosShadow = isWheelShadowDigit(lastPosDigit, d) ? 1.24 : 1.0;
+              const isPosPull = (lastPosDigit === d) ? 1.40 : 1.0;
+              const isPosSlide = isCircularWheelAdjacent(lastPosDigit, d) ? 1.24 : 1.0;
+              const isPosShadow = isWheelShadowDigit(lastPosDigit, d) ? 1.16 : 1.0;
 
               let score = 1.0;
               if (model.mode === 'hybrid') {
-                score = Math.pow(pGap, 0.55) * (1 + pHot15 * 0.42) * isPosPull * isPosSlide * isPosShadow;
+                score = pGap * (1 + pRec * 0.22 + pHot15 * 0.34) * isPosPull * isPosSlide * isPosShadow;
               } else if (model.mode === 'rebound') {
                 score = Math.pow(Math.max(0.5, pReb), 1.48);
               } else {
-                score = (1 + pHot15 * 0.36) * isPosSlide * isPosShadow;
+                score = (1 + pRec * 0.26 + pHot15 * 0.28) * isPosSlide * isPosShadow;
               }
               scoredPosDigits.push({ d, weight: score });
             }
@@ -4007,7 +3925,7 @@
           let bestPenalty = Infinity;
           const targetMiniSum = model.mode === 'harmony' ? stats.miniRecentMeanSum : stats.miniDynamicMeanSum;
 
-          for (let attempt = 0; attempt < 85; attempt++) {
+          for (let attempt = 0; attempt < 75; attempt++) {
             let tens = weightedPick(posPools[1], rng).d;
             let ones = weightedPick(posPools[2], rng).d;
 
@@ -4037,7 +3955,7 @@
           const axisPrefix = axisList.length > 0 ? `軸数字『${axisList[0]}』を下2桁に配置し、` : '';
 
           rationale = model.mode === 'hybrid'
-            ? `${axisPrefix}百の位を除外し、直近15回の「十の位・一の位」超短期波と風車盤スライド（循環±1・裏数字+5）を融合したミニ本命。`
+            ? `${axisPrefix}百の位を除外し、直近15回超短期トレンドと「十の位・一の位」風車バイアス（引っ張り・±1・裏数字+5）を融合したミニ本命。`
             : model.mode === 'rebound'
             ? `${axisPrefix}十の位・一の位それぞれの実測「平均出現間隔」を超過した下2桁リバウンド待機数字をピンポイント抽出したミニ反発狙い。`
             : `${axisPrefix}直近30回の十の位・一の位トレンドと下2桁合計移動平均（${stats.miniRecentMeanSum}）・奇偶比を最適補正したミニ王道バランス。`;
@@ -4070,21 +3988,22 @@
               const pAll = stats.posFreqAll[pos][d] || 0;
               const pRec = stats.posFreqRecent[pos][d] || 0;
               const pHot15 = stats.posFreqHot15[pos][d] || 0;
-              const pGap = Math.max(0.3, 1 + (expectedPosCount - pAll) / Math.max(12, expectedPosCount));
+              const pGap = Math.max(0.25, 1 + (expectedPosCount - pAll) / Math.max(8, expectedPosCount));
               const pReb = stats.posRebound[pos][d] || 1.0;
 
-              const isSamePosPull = (lastPosDigit === d) ? 1.50 : 1.0;
-              const isSamePosWheelAdj = isCircularWheelAdjacent(lastPosDigit, d) ? 1.40 : 1.0;
-              const isSamePosShadow = isWheelShadowDigit(lastPosDigit, d) ? 1.25 : 1.0;
+              const isSamePosPull = (lastPosDigit === d) ? 1.40 : 1.0;
+              const isSamePosWheelAdj = isCircularWheelAdjacent(lastPosDigit, d) ? 1.24 : 1.0;
+              const isSamePosShadow = isWheelShadowDigit(lastPosDigit, d) ? 1.18 : 1.0;
 
               let w = 1.0;
               if (model.mode === 'straight_wheel') {
-                w = Math.pow(pGap, 0.5) * (1 + pHot15 * 0.45) * isSamePosPull * isSamePosWheelAdj * isSamePosShadow;
+                w = pGap * (1 + pRec * 0.20 + pHot15 * 0.36) * isSamePosPull * isSamePosWheelAdj * isSamePosShadow;
               } else if (model.mode === 'box_harmony') {
+                const globalRec = stats.freqRecent[d] || 0;
                 const globalHot15 = stats.freqHot15[d] || 0;
-                w = (1 + globalHot15 * 0.24) * (1 + pRec * 0.20) * isSamePosWheelAdj * isSamePosShadow;
+                w = (1 + globalRec * 0.12 + globalHot15 * 0.22) * (1 + pRec * 0.18 + pHot15 * 0.24) * isSamePosWheelAdj * isSamePosShadow;
               } else {
-                w = Math.pow(Math.max(0.45, pReb), 1.65) * Math.pow(pGap, 0.7);
+                w = Math.pow(Math.max(0.45, pReb), 1.65) * pGap;
               }
               digitsArr.push({ d, weight: w });
             }
@@ -4101,7 +4020,7 @@
           const expectedDupGap = 1 / Math.max(0.15, stats.allDupRate);
           const isDupOverdue = stats.drawsSinceLastDuplicate >= Math.floor(expectedDupGap) || stats.recentDupRate < stats.allDupRate * 0.85;
 
-          for (let attempt = 0; attempt < 120; attempt++) {
+          for (let attempt = 0; attempt < 110; attempt++) {
             const temp = [];
             for (let pos = 0; pos < cfg.pick; pos++) {
               temp.push(weightedPick(posWeights[pos], rng).d);
@@ -4162,12 +4081,10 @@
 
             const targetConsec = model.mode === 'straight_wheel' ? 1 : 0;
             const sumWeight = model.mode === 'rebound_sniper' ? 0.85 : 1.35;
-            const extremeSumPenalty = (sum < cfg.sumHardBounds[0] || sum > cfg.sumHardBounds[1]) ? 18.0 : 0;
             const penalty = Math.abs(sum - targetSum) * sumWeight
               + Math.abs(consec - targetConsec) * 2.4
               + Math.abs(odds - idealOdds) * 1.1
-              + dupPenalty
-              + extremeSumPenalty;
+              + dupPenalty;
 
             if (penalty < bestPenalty) {
               bestPenalty = penalty;
@@ -4195,9 +4112,9 @@
           const axisPrefix = axisList.length > 0 ? `軸数字『${axisList[0]}』を最適桁へ配置し、` : '';
 
           rationale = model.mode === 'straight_wheel'
-            ? `${axisPrefix}直近15回の超短期バイアスに「同桁風車盤スライド（循環±1・裏数字+5・引っ張り）」を掛け合わせた【${dupLabel}】のストレート本命。`
+            ? `${axisPrefix}直近15回の超短期ホット波と「同桁風車盤バイアス（前回引っ張り・循環±1・裏数字+5）」を融合した【${dupLabel}】のストレート本命。`
             : model.mode === 'box_harmony'
-            ? `${axisPrefix}実測重複周期（発生率${Math.round(stats.allDupRate * 100)}%・${stats.drawsSinceLastDuplicate}回ぶり）と風車盤裏数字・合計黄金比（${stats.recentMeanSum}）を重視した【${dupLabel}】のボックス網羅型。`
+            ? `${axisPrefix}実測重複周期（発生率${Math.round(stats.allDupRate * 100)}%・${stats.drawsSinceLastDuplicate}回ぶり）と直近30回の合計値黄金比（${stats.recentMeanSum}）を重視した【${dupLabel}】のボックス・セット網羅型。`
             : `${axisPrefix}各桁の「平均出現間隔」を大きく超過したスランプ限界数字をピンポイント抽出した【${dupLabel}】の高配当リバウンド狙い。`;
 
         } else {
@@ -4207,8 +4124,6 @@
           const isLoto7 = (type === 'loto7');
           const axisList = isCustom ? [...cond.axis] : [];
           const excludeSet = isCustom ? new Set(cond.exclude) : new Set();
-          const lastBonusSet = new Set(stats.lastDraw?.bonus || []);
-          const lastMainDigits = new Set((stats.lastDraw?.main || []).map(x => x % 10));
 
           const scoredNums = [];
           const expectedCount = (stats.totalCount * cfg.pick) / cfg.max;
@@ -4218,49 +4133,46 @@
             const allCount = stats.freqAll[n] || 0;
             const recCount = stats.freqRecent[n] || 0;
             const hot15Count = stats.freqHot15[n] || 0;
-            const recBonusCount = stats.bonusFreqRecent[n] || 0;
+            const bonusRec = stats.bonusFreqRecent[n] || 0;
+
             const convergenceGap = Math.max(0.25, 1 + (expectedCount - allCount) / Math.max(10, expectedCount));
             const rebScore = stats.reboundRatio[n] || 1.0;
 
-            const pullFactor = isMiniLoto ? 1.48 : (isLoto7 ? 1.44 : 1.32);
-            const slideFactor = isMiniLoto ? 1.24 : (isLoto7 ? 1.22 : 1.19);
+            const pullFactor = isMiniLoto ? 1.48 : (isLoto7 ? 1.42 : 1.30);
+            const slideFactor = isMiniLoto ? 1.24 : (isLoto7 ? 1.21 : 1.18);
             const isPull = stats.lastDraw && stats.lastDraw.main.includes(n) ? pullFactor : 1.0;
             const isSlide = stats.lastDraw && stats.lastDraw.main.some(x => Math.abs(x - n) === 1) ? slideFactor : 1.0;
 
-            const isBonusPromote = lastBonusSet.has(n) ? (isLoto7 ? 1.38 : 1.32) : 1.0;
-            const bonusTrendFactor = 1 + recBonusCount * 0.14;
-
-            const digit = n % 10;
-            const isLastDigitSync = lastMainDigits.has(digit) ? 1.14 : 1.0;
-            const digitTrendFactor = 1 + ((stats.lastDigitFreqRecent[digit] || 0) / Math.max(10, stats.recentCount * cfg.pick)) * 1.2;
-
+            const isBonusPromote = stats.lastBonusSet.has(n) ? (isLoto7 ? 1.38 : 1.32) : 1.0;
+            const bonusTrendBoost = 1 + bonusRec * 0.14;
             const hotMomentum = 1 + hot15Count * 0.18;
 
-            const coHighBoost = (useCoBoost && n >= 32) ? 1.26 : 1.0;
+            const coHighBoost = (useCoBoost && n >= 32) ? 1.28 : 1.0;
             const alreadyUsedCount = isMiniLoto ? (miniLotoChosenTracker.get(n) || 0) : 0;
             const diversityFactor = isMiniLoto ? Math.pow(0.62, alreadyUsedCount) : 1.0;
 
             let weight = 1.0;
             if (model.mode === 'hybrid') {
-              weight = convergenceGap * (1 + recCount * 0.22) * hotMomentum * isPull * isSlide * isBonusPromote * bonusTrendFactor * isLastDigitSync * diversityFactor;
+              weight = convergenceGap * (1 + recCount * 0.20) * hotMomentum * isPull * isSlide * isBonusPromote * diversityFactor;
             } else if (model.mode === 'rebound') {
               weight = Math.pow(Math.max(0.5, rebScore), 1.45) * convergenceGap * diversityFactor;
             } else {
-              weight = (1 + recCount * 0.20) * hotMomentum * isSlide * isBonusPromote * digitTrendFactor * coHighBoost * diversityFactor;
+              weight = (1 + recCount * 0.18) * (1 + hot15Count * 0.14) * bonusTrendBoost * isSlide * coHighBoost * diversityFactor;
             }
             weight *= (0.72 + rng() * 0.56);
             scoredNums.push({ n, weight });
           }
 
           scoredNums.sort((a, b) => b.weight - a.weight);
-          const candidatePool = scoredNums.slice(0, Math.min(scoredNums.length, cfg.pick + 15));
+          const candidatePool = scoredNums.slice(0, Math.min(scoredNums.length, cfg.pick + 14));
 
           let bestSet = null;
           let bestPenalty = Infinity;
           const baseTargetSum = model.mode === 'harmony' ? stats.recentMeanSum : stats.dynamicMeanSum;
           const targetSum = useCoBoost ? baseTargetSum + 8 : baseTargetSum;
+          const hardBounds = cfg.sumHardBounds || [0, 9999];
 
-          for (let attempt = 0; attempt < 95; attempt++) {
+          for (let attempt = 0; attempt < 85; attempt++) {
             const chosen = new Set(axisList);
             const shuffled = [...candidatePool];
             for (let i = shuffled.length - 1; i > 0; i--) {
@@ -4302,10 +4214,15 @@
             const consec = countConsecutivePairs(arr, true);
             const lastDigitPairs = countMatchingLastDigits(arr);
 
-            const extremeSumPenalty = (sum < cfg.sumHardBounds[0] || sum > cfg.sumHardBounds[1]) ? 22.0 : 0;
-            const sumScale = (isLoto6 && model.mode === 'rebound') ? 1.4 : 1.05;
-            const sumPenalty = (Math.abs(sum - targetSum) / Math.max(8, targetSum * 0.16)) * sumScale;
+            const sumScale = (isLoto6 && model.mode === 'rebound') ? 1.4 : 1.0;
+            const sumPenalty = (Math.abs(sum - targetSum) / Math.max(8, targetSum * 0.18)) * sumScale;
+            const extremeOutlierPenalty = (sum < hardBounds[0] || sum > hardBounds[1]) ? 12.0 : 0;
             const oddPenalty = Math.abs(odds - idealOdds) * 0.9;
+
+            const idealLastDigitPairs = isLoto7 ? 1.5 : 1.0;
+            const lastDigitPenalty = (lastDigitPairs === 0)
+              ? 0.95
+              : (lastDigitPairs > 3 ? (lastDigitPairs - 3) * 1.4 : Math.abs(lastDigitPairs - idealLastDigitPairs) * 0.35);
 
             let consecPenalty = 0;
             if (isLoto7 && model.mode === 'rebound') {
@@ -4317,11 +4234,6 @@
               consecPenalty = Math.abs(consec - targetConsec) * 1.1;
             }
 
-            const idealLastDigitPairs = isLoto7 ? 2 : 1;
-            const lastDigitPenalty = (lastDigitPairs === 0)
-              ? 0.95
-              : (lastDigitPairs > idealLastDigitPairs + 1 ? (lastDigitPairs - idealLastDigitPairs) * 1.2 : 0);
-
             let overlapPenalty = 0;
             if (isMiniLoto && mIdx > 0) {
               arr.forEach(num => {
@@ -4331,7 +4243,7 @@
               });
             }
 
-            const totalPenalty = extremeSumPenalty + sumPenalty + oddPenalty + consecPenalty + lastDigitPenalty + overlapPenalty;
+            const totalPenalty = sumPenalty + extremeOutlierPenalty + oddPenalty + consecPenalty + lastDigitPenalty + overlapPenalty;
 
             if (totalPenalty < bestPenalty) {
               bestPenalty = totalPenalty;
@@ -4347,26 +4259,27 @@
           }
 
           const consecCount = countConsecutivePairs(numbers, true);
-          const sameLastDigitCount = countMatchingLastDigits(numbers);
+          const lastDigitPairsCount = countMatchingLastDigits(numbers);
           const pullMatches = stats.lastDraw
             ? numbers.filter(n => stats.lastDraw.main.includes(n)).length
             : 0;
-          const bonusPromotedCount = numbers.filter(n => lastBonusSet.has(n)).length;
+          const bonusPromotedCount = numbers.filter(n => stats.lastBonusSet.has(n)).length;
+          const bonusNote = bonusPromotedCount > 0 ? `・B昇格${bonusPromotedCount}個` : '';
 
           if (isMiniLoto) {
             rationale = model.mode === 'hybrid'
-              ? `【31数字高密度特化】前回引っ張り（${pullMatches}個）・ボーナス昇格（${bonusPromotedCount}個）・同末尾シンクロ（${sameLastDigitCount}組）と連番（${consecCount}組）を融合した本命構成。`
+              ? `【31数字高密度特化】直近15回ホット順張り＋ボーナス昇格ロジックに、前回引っ張り（${pullMatches}個${bonusNote}）・隣数字・連番（${consecCount}組）を融合した本命構成。`
               : model.mode === 'rebound'
-              ? `【周期リバウンド＆分散】全${stats.totalCount}回の平均出現間隔超過数字を軸にしつつ、第1推奨と被りすぎないポートフォリオ分散で的中網羅率を高めた構成。`
-              : `【トレンド黄金比＆網羅】直近30回の当選サム平均（${stats.recentMeanSum}）と奇偶バランス・末尾重複を整え、3口全体で31数字の出目を広くカバーする仕上げ構成。`;
+              ? `【周期リバウンド＆分散】直近${stats.totalCount}回の平均出現間隔超過数字を軸にしつつ、第1推奨と被りすぎないポートフォリオ分散で的中網羅率を高めた構成。`
+              : `【トレンド黄金比＆末尾シンクロ】直近30回の当選サム平均（${stats.recentMeanSum}）と奇偶・同末尾一致（${lastDigitPairsCount}組）を整え、31数字を広くカバーする構成。`;
           } else {
             rationale = model.mode === 'hybrid'
-              ? `【王道確率＋末尾シンクロ】全${stats.totalCount}回の出現率乖離に、前回引っ張り（${pullMatches}個）・ボーナス昇格（${bonusPromotedCount}個）・同末尾一致（${sameLastDigitCount}組）を融合した本命構成。`
+              ? `【王道確率重視】直近${stats.totalCount}回の出現率乖離＋超短期15回ホット順張りに、引っ張り（${pullMatches}個${bonusNote}）・連番（${consecCount}組）を純粋融合した進化本命構成。`
               : model.mode === 'rebound'
-              ? `【王道確率重視】全${stats.totalCount}回の蓄積履歴から実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を純粋抽出した反発狙い構成。`
+              ? `【王道確率重視】直近${stats.totalCount}回の蓄積履歴から実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を純粋抽出した反発狙い構成。`
               : useCoBoost
-              ? `【1等独り占め戦略】キャリーオーバー発生中のため、誕生日数字(1〜31)を避け32以上の高数字帯を優遇して配当期待値を最大化したスペシャル構成。`
-              : `直近30回の当選サム移動平均（${stats.recentMeanSum}）・ボーナス連動・同末尾バランスをリアルタイム補正して導出した最適バランス構成。`;
+              ? `【1等独り占め戦略】キャリーオーバー発生中のため、誕生日数字(1〜31)を避け32以上の高数字帯を優遇し、同末尾（${lastDigitPairsCount}組）とサム偏りガードで配当期待値を最大化した構成。`
+              : `直近30回の当選サム移動平均（${stats.recentMeanSum}）と奇偶黄金比・同末尾シンクロ（${lastDigitPairsCount}組）の偏りをリアルタイム補正して導出した最適バランス構成。`;
           }
         }
 
@@ -4374,7 +4287,6 @@
         const oddCount = numbers.filter(n => n % 2 === 1).length;
         const evenCount = numbers.length - oddCount;
         const consecCount = countConsecutivePairs(numbers, cfg.sorted);
-        const lastDigitPairs = countMatchingLastDigits(numbers);
 
         return {
           rank: model.rank,
@@ -4385,9 +4297,7 @@
           rationale,
           sumVal,
           oddEvenStr: `奇${oddCount}:偶${evenCount}`,
-          consecStr: (type === 'loto6' || type === 'loto7' || type === 'miniloto')
-            ? `連番${consecCount}組・同末尾${lastDigitPairs}`
-            : `連番${consecCount}組`,
+          consecStr: `連番${consecCount}組`,
           learnedCount: stats.totalCount
         };
       });
@@ -4395,7 +4305,7 @@
       /* ================= 第4推奨：アンサンブル統合モデル（ロト6・ロト7・ミニロト・ビンゴ5専用） ================= */
       if (type === 'loto6' || type === 'loto7' || type === 'miniloto' || type === 'bingo5') {
         const ensSeed = isCustom
-          ? `ensemble_custom_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
+          ? `ensemble_custom_v3_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
           : `ensemble_official_v3_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
         const ensRng = mulberry32(stringToSeed(ensSeed));
 
@@ -4457,8 +4367,8 @@
             const pBonus = idx === 0 ? 1.35 : (idx === 1 ? 1.18 : 1.08);
             r.numbers.forEach(num => {
               voteCountMap.set(num, (voteCountMap.get(num) || 0) + 1);
-              const coBonus = (hasCarryover && num >= 32) ? 1.15 : 1.0;
-              modelPriorityBonus.set(num, (modelPriorityBonus.get(num) || 0) + pBonus * coBonus);
+              const coEdge = (hasCarryover && num >= 32) ? 0.25 : 0;
+              modelPriorityBonus.set(num, (modelPriorityBonus.get(num) || 0) + pBonus + coEdge);
             });
           });
 
@@ -4477,13 +4387,16 @@
             .filter(num => !lockedCore.includes(num))
             .map(num => ({
               n: num,
-              weight: (modelPriorityBonus.get(num) || 1.0) * (1 + (stats.freqRecent[num] || 0) * 0.08)
+              weight: (modelPriorityBonus.get(num) || 1.0)
+                * (1 + (stats.freqRecent[num] || 0) * 0.08 + (stats.freqHot15[num] || 0) * 0.10)
+                * ((hasCarryover && num >= 32) ? 1.18 : 1.0)
             }));
 
           let bestEnsSet = null;
           let bestEnsPenalty = Infinity;
-          const targetSum = hasCarryover ? stats.dynamicMeanSum + 5 : stats.dynamicMeanSum;
+          const targetSum = hasCarryover ? (stats.dynamicMeanSum + 5) : stats.dynamicMeanSum;
           const idealOdds = Math.round(cfg.pick / 2);
+          const hardBounds = cfg.sumHardBounds || [0, 9999];
 
           for (let attempt = 0; attempt < 95; attempt++) {
             const chosen = new Set(lockedCore);
@@ -4502,14 +4415,14 @@
             const consec = countConsecutivePairs(arr, true);
             const lastDigitPairs = countMatchingLastDigits(arr);
 
-            const extremeSumPenalty = (sum < cfg.sumHardBounds[0] || sum > cfg.sumHardBounds[1]) ? 22.0 : 0;
             const sumPenalty = Math.abs(sum - targetSum) / Math.max(8, targetSum * 0.16);
+            const extremeOutlierPenalty = (sum < hardBounds[0] || sum > hardBounds[1]) ? 12.0 : 0;
             const oddPenalty = Math.abs(odds - idealOdds) * 0.85;
             const targetConsec = (type === 'loto7') ? 2 : 1;
             const consecPenalty = Math.abs(consec - targetConsec) * 0.9;
-            const lastDigitPenalty = lastDigitPairs === 0 ? 0.8 : 0;
+            const lastDigitPenalty = (lastDigitPairs === 0) ? 0.75 : (lastDigitPairs > 3 ? (lastDigitPairs - 3) * 1.2 : 0);
 
-            const totalPenalty = extremeSumPenalty + sumPenalty + oddPenalty + consecPenalty + lastDigitPenalty;
+            const totalPenalty = sumPenalty + extremeOutlierPenalty + oddPenalty + consecPenalty + lastDigitPenalty;
             if (totalPenalty < bestEnsPenalty) {
               bestEnsPenalty = totalPenalty;
               bestEnsSet = arr;
@@ -4521,8 +4434,8 @@
           const oddCount = finalEnsArr.filter(n => n % 2 === 1).length;
           const evenCount = finalEnsArr.length - oddCount;
           const consecCount = countConsecutivePairs(finalEnsArr, true);
-          const lastDigitPairs = countMatchingLastDigits(finalEnsArr);
           const consensusUsedCount = finalEnsArr.filter(n => (voteCountMap.get(n) || 0) >= 2).length;
+          const coNote = hasCarryover ? '・CO高数字帯優遇反映' : '';
 
           baseRecs.push({
             rank: '第4推奨',
@@ -4530,10 +4443,10 @@
             numbers: finalEnsArr,
             isMiniSpecial: false,
             isEnsemble: true,
-            rationale: `第1〜第3推奨の重複一致（コンセンサス数字${consensusUsedCount}個）を最優先軸に据え、縦割れ防止・同末尾バランス・サム中央値（${targetSum}）を両立させた統合厳選口。`,
+            rationale: `第1〜第3推奨の重複一致（コンセンサス数字${consensusUsedCount}個）を最優先軸に据え、縦割れ防止・極端サムガード・サム中央値（${targetSum}${coNote}）を両立させた統合厳選口。`,
             sumVal,
             oddEvenStr: `奇${oddCount}:偶${evenCount}`,
-            consecStr: `連番${consecCount}組・同末尾${lastDigitPairs}`,
+            consecStr: `連番${consecCount}組`,
             learnedCount: stats.totalCount
           });
         }
@@ -4542,33 +4455,36 @@
       return baseRecs;
     }
 
-    /* ================= RENDERING ================= */
-    function buildDecadeDistributionHtml(type, numbers) {
+    function buildMarksheetBandHtml(type, numbers) {
       if (type !== 'loto6' && type !== 'loto7' && type !== 'miniloto') return '';
-      const buckets = [
-        { label: '0番台(1-9)', count: 0 },
-        { label: '10番台', count: 0 },
-        { label: '20番台', count: 0 },
-        { label: '30番台', count: 0 },
-        { label: '40番台', count: 0 }
+      const bands = [
+        { label: '0番台(1-9)', min: 1, max: 9, cnt: 0 },
+        { label: '10番台', min: 10, max: 19, cnt: 0 },
+        { label: '20番台', min: 20, max: 29, cnt: 0 },
+        { label: '30番台', min: 30, max: 39, cnt: 0 },
+        { label: '40番台', min: 40, max: 49, cnt: 0 }
       ];
       numbers.forEach(n => {
-        if (typeof n !== 'number') return;
-        const idx = Math.min(4, Math.floor(n / 10));
-        buckets[idx].count++;
+        for (const b of bands) {
+          if (n >= b.min && n <= b.max) {
+            b.cnt++;
+            break;
+          }
+        }
       });
-      const chips = buckets
-        .filter(b => b.count > 0)
-        .map(b => `<span class="decade-chip">${b.label}:${b.count}</span>`)
+      const activeChips = bands
+        .filter(b => b.cnt > 0)
+        .map(b => `<span class="ms-chip">${b.label}:${b.cnt}</span>`)
         .join('');
       return `
-        <div class="decade-guide-bar">
-          <span>📝マークシート分布：</span>
-          ${chips}
+        <div class="marksheet-dist-bar">
+          <span class="ms-label">📝マークシート分布:</span>
+          ${activeChips}
         </div>
       `;
     }
 
+    /* ================= RENDERING ================= */
     function renderAll() {
       const type = APP_STATE.currentType;
       const targetRound = APP_STATE.targetRounds[type];
@@ -4619,7 +4535,6 @@
       const latestBtn = document.getElementById('latestRoundBtn');
       latestBtn.classList.toggle('is-latest', isTarget);
 
-      // Carryover banner for Target Round
       const coBanner = document.getElementById('carryoverBanner');
       if (isTarget && (type === 'loto6' || type === 'loto7') && APP_STATE.carryoverInfo[type]?.amount > 0) {
         coBanner.style.display = 'flex';
@@ -4629,7 +4544,6 @@
         coBanner.style.display = 'none';
       }
 
-      // Past Official Draw Banner
       const pastBanner = document.getElementById('pastOfficialBanner');
       let pastDrawObj = null;
       if (!isTarget) {
@@ -4637,13 +4551,12 @@
         if (pastDrawObj) {
           pastBanner.style.display = 'block';
           document.getElementById('pastBannerTitle').textContent = `🏛 第${round}回 公式確定当選番号`;
-          const displayPastDate = pastDrawObj.date || computeDrawDateForRound(type, round);
-          document.getElementById('pastBannerDate').textContent = `📅 ${displayPastDate}`;
+          document.getElementById('pastBannerDate').textContent = `📅 ${pastDrawObj.date}`;
 
           const coExactEl = document.getElementById('pastBannerCarryover');
           if ((type === 'loto6' || type === 'loto7') && pastDrawObj.carryover > 0) {
             coExactEl.style.display = 'block';
-            coExactEl.textContent = `👑 次回へ繰越CO ${pastDrawObj.carryover.toLocaleString()}円`;
+            coExactEl.textContent = `👑 キャリーオーバー ${pastDrawObj.carryover.toLocaleString()}円`;
           } else {
             coExactEl.style.display = 'none';
           }
@@ -4698,10 +4611,19 @@
       return `<div class="coins-row" style="margin-bottom:0;">${mainCoins}${bonusHtml}</div>`;
     }
 
+    function buildRepeatOptionsHtml() {
+      let opts = '<option value="1" selected>1回</option>';
+      for (let r = 2; r <= 10; r++) {
+        opts += `<option value="${r}">連続${r}回</option>`;
+      }
+      return opts;
+    }
+
     function renderPredictionCards(recs, pastDrawObj) {
       const type = APP_STATE.currentType;
       const cond = APP_STATE.conditions[type];
       const container = document.getElementById('resultsContainer');
+      const isTarget = APP_STATE.selectedRound === APP_STATE.targetRounds[type];
 
       const isBingoAll8Fixed = type === 'bingo5' && APP_STATE.isCustomMode && cond.axis.every(x => x !== null);
       const bingoNoticeBanner = isBingoAll8Fixed
@@ -4710,7 +4632,6 @@
 
       const cardsHtml = recs.map((rec, idx) => {
         let numbersHtml = '';
-        let decadeHtml = '';
 
         if (type === 'bingo5') {
           const n = rec.numbers;
@@ -4770,24 +4691,24 @@
             return `<span class="${cls}">${disp}</span>`;
           }).join('');
 
-          numbersHtml = `<div class="coins-row">${coins}</div>`;
-          decadeHtml = buildDecadeDistributionHtml(type, rec.numbers);
+          const bandDistHtml = buildMarksheetBandHtml(type, rec.numbers);
+          numbersHtml = `<div class="coins-row">${coins}</div>${bandDistHtml}`;
         }
 
         const modeBadge = APP_STATE.isCustomMode
           ? `<span class="mode-pill custom">条件反映・再抽選</span>`
-          : (pastDrawObj && rec.isFromSnapshot
-            ? `<span class="mode-pill snapshot">📌 予測記録固定（全${rec.learnedCount}回）</span>`
+          : (!isTarget && rec.isLockedSnapshot
+            ? `<span class="mode-pill locked">📌 予測記録固定</span>`
             : (rec.isEnsemble
               ? `<span class="mode-pill official">👑 3モデル統合・厳選</span>`
-              : `<span class="mode-pill official">公式本命（全${rec.learnedCount}回学習）</span>`));
+              : `<span class="mode-pill official">公式本命（直近${rec.learnedCount}回学習）</span>`));
 
         let betTypeSelectHtml = '';
         if (type === 'numbers3') {
           if (rec.isMiniSpecial) {
             betTypeSelectHtml = `
               <select class="bet-type-select" id="betSelect_${idx}" aria-label="ナンバーズ3買い方">
-                <option value="ミニ" selected>ミニ（下2桁）</option>
+                <option value="ミニ" selected>ミニ</option>
               </select>
             `;
           } else {
@@ -4813,17 +4734,8 @@
         }
 
         const repeatSelectHtml = `
-          <select class="bet-type-select" id="repeatSelect_${idx}" aria-label="継続購入回数" title="継続購入回数">
-            <option value="1" selected>1回</option>
-            <option value="2">連続2回</option>
-            <option value="3">連続3回</option>
-            <option value="4">連続4回</option>
-            <option value="5">連続5回</option>
-            <option value="6">連続6回</option>
-            <option value="7">連続7回</option>
-            <option value="8">連続8回</option>
-            <option value="9">連続9回</option>
-            <option value="10">連続10回</option>
+          <select class="repeat-count-select" id="repeatSelect_${idx}" aria-label="継続購入回数">
+            ${buildRepeatOptionsHtml()}
           </select>
         `;
 
@@ -4841,7 +4753,6 @@
               ${modeBadge}
             </div>
             ${numbersHtml}
-            ${decadeHtml}
             <div class="rationale-box">${rec.rationale}</div>
             <div class="card-footer-row">
               <div class="stat-chips">
@@ -4863,18 +4774,9 @@
       const bulkSaveHtml = `
         <div class="bulk-save-wrap">
           <select class="bulk-repeat-select" id="bulkRepeatSelect" aria-label="一括継続回数">
-            <option value="1" selected>1回分</option>
-            <option value="2">連続2回分</option>
-            <option value="3">連続3回分</option>
-            <option value="4">連続4回分</option>
-            <option value="5">連続5回分</option>
-            <option value="6">連続6回分</option>
-            <option value="7">連続7回分</option>
-            <option value="8">連続8回分</option>
-            <option value="9">連続9回分</option>
-            <option value="10">連続10回分</option>
+            ${buildRepeatOptionsHtml()}
           </select>
-          <button type="button" class="bulk-save-btn" id="bulkSaveAllBtn">📋 推奨${countLabel}口をまとめて購入台帳に記録</button>
+          <button type="button" class="bulk-save-btn" id="bulkSaveAllBtn">📋 推奨${countLabel}口をまとめて台帳記録</button>
         </div>
       `;
 
@@ -4887,7 +4789,7 @@
           const selEl = document.getElementById(`betSelect_${i}`);
           const repEl = document.getElementById(`repeatSelect_${i}`);
           const betType = selEl ? selEl.value : null;
-          const repeatCount = repEl ? Math.max(1, Math.min(10, Number(repEl.value))) : 1;
+          const repeatCount = repEl ? Math.max(1, Math.min(10, Number(repEl.value) || 1)) : 1;
           saveTicketToLedger(recs[i], betType, false, repeatCount);
         });
       });
@@ -4897,16 +4799,20 @@
         bulkBtn.addEventListener('click', () => {
           SOUND_FX.play('coin');
           const bulkRepEl = document.getElementById('bulkRepeatSelect');
-          const repeatCount = bulkRepEl ? Math.max(1, Math.min(10, Number(bulkRepEl.value))) : 1;
-          const batchSeriesId = `bulk_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
-          for (let i = recs.length - 1; i >= 0; i--) {
-            const selEl = document.getElementById(`betSelect_${i}`);
-            const betType = selEl ? selEl.value : null;
-            saveTicketToLedger(recs[i], betType, true, repeatCount, batchSeriesId);
+          const repeatCount = bulkRepEl ? Math.max(1, Math.min(10, Number(bulkRepEl.value) || 1)) : 1;
+          const batchSeriesId = 'batch_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+          const baseRound = APP_STATE.selectedRound;
+
+          for (let offset = repeatCount - 1; offset >= 0; offset--) {
+            for (let i = recs.length - 1; i >= 0; i--) {
+              const selEl = document.getElementById(`betSelect_${i}`);
+              const betType = selEl ? selEl.value : null;
+              saveTicketToLedger(recs[i], betType, true, 1, offset, batchSeriesId, repeatCount, baseRound);
+            }
           }
           const cfg = LOTTERY_CONFIG[type];
-          const repLabel = repeatCount > 1 ? `×連続${repeatCount}回分` : '';
-          showToast(`📒 ${cfg.name} 第${APP_STATE.selectedRound}回の推奨${countLabel}口${repLabel}を購入台帳に記録しました！`);
+          const repLabel = repeatCount > 1 ? `（連続${repeatCount}回分・計${countLabel * repeatCount}口）` : `（計${countLabel}口）`;
+          showToast(`📒 ${cfg.name} 第${baseRound}回〜 推奨${countLabel}口${repLabel}を台帳に記録しました！`);
         });
       }
     }
@@ -5253,14 +5159,13 @@
         const coBadge = ((type === 'loto6' || type === 'loto7') && item.carryover > 0)
           ? `<span class="co-mini-badge">👑 CO ${item.carryoverShort}</span>`
           : '';
-        const dateText = item.date || computeDrawDateForRound(type, item.round);
 
         return `
           <div class="history-item">
             <div>
               <div class="history-meta">
                 <span class="history-round">第${item.round}回</span>
-                <span class="history-date">📅 ${dateText}</span>
+                <span class="history-date">📅 ${item.date}</span>
                 ${coBadge}
               </div>
               ${numsDisplay}
@@ -5283,37 +5188,54 @@
       document.getElementById('historyModal').classList.add('open');
     }
 
-    /* ================= TICKET LEDGER (SUMMARY + ROI + FILTER + MANUAL ENTRY + SERIES ACCORDION) ================= */
-    function saveTicketToLedger(rec, betType, silent = false, repeatCount = 1, overrideSeriesId = null) {
+    /* ================= TICKET LEDGER (ROI SUMMARY + SERIES ACCORDION + 1-TAP DELETE) ================= */
+    function saveTicketToLedger(rec, betType, silent = false, repeatCount = 1, fixedOffset = null, batchSeriesId = null, batchTotalRepeats = 1, batchStartRound = null) {
       const type = APP_STATE.currentType;
       const cfg = LOTTERY_CONFIG[type];
-      const baseRound = APP_STATE.selectedRound;
+      const baseRound = batchStartRound !== null ? batchStartRound : APP_STATE.selectedRound;
       const savedDateStr = formatDateWithWeekday(new Date());
-      const reps = Math.max(1, Math.min(10, Number(repeatCount) || 1));
-      const seriesId = overrideSeriesId || (reps > 1 ? `series_${Date.now()}_${Math.floor(Math.random() * 10000)}` : null);
+      const seriesId = batchSeriesId || ('series_' + Date.now() + '_' + Math.floor(Math.random() * 10000));
 
-      for (let offset = reps - 1; offset >= 0; offset--) {
-        const targetR = baseRound + offset;
+      if (fixedOffset !== null) {
+        const targetR = baseRound + fixedOffset;
         const ticket = {
-          id: Date.now() + '_' + offset + '_' + Math.floor(Math.random() * 100000),
+          id: Date.now() + '_' + fixedOffset + '_' + Math.floor(Math.random() * 100000),
           seriesId,
+          seriesLabel: batchTotalRepeats > 1 ? `一括記録（連続${batchTotalRepeats}回）` : '推奨一括記録',
           type,
           typeName: cfg.name,
           round: targetR,
-          rank: reps > 1 ? `${rec.rank}（継続${offset + 1}/${reps}）` : rec.rank,
+          rank: batchTotalRepeats > 1 ? `${rec.rank}（継続${fixedOffset + 1}/${batchTotalRepeats}）` : rec.rank,
           betType: betType || null,
           numbers: [...rec.numbers],
           savedAt: savedDateStr
         };
         APP_STATE.tickets.unshift(ticket);
+      } else {
+        for (let offset = repeatCount - 1; offset >= 0; offset--) {
+          const targetR = baseRound + offset;
+          const ticket = {
+            id: Date.now() + '_' + offset + '_' + Math.floor(Math.random() * 100000),
+            seriesId,
+            seriesLabel: repeatCount > 1 ? `${rec.rank}（連続${repeatCount}回）` : null,
+            type,
+            typeName: cfg.name,
+            round: targetR,
+            rank: repeatCount > 1 ? `${rec.rank}（継続${offset + 1}/${repeatCount}）` : rec.rank,
+            betType: betType || null,
+            numbers: [...rec.numbers],
+            savedAt: savedDateStr
+          };
+          APP_STATE.tickets.unshift(ticket);
+        }
       }
 
       persistTickets();
       updateLedgerBadge();
       if (!silent) {
         const betLabel = betType ? `【${betType}】` : '';
-        if (reps > 1) {
-          showToast(`📒 ${cfg.name} 第${baseRound}回〜第${baseRound + reps - 1}回（${rec.rank}・連続${reps}回）${betLabel}を台帳に記録しました`);
+        if (repeatCount > 1) {
+          showToast(`📒 ${cfg.name} 第${baseRound}回〜第${baseRound + repeatCount - 1}回（連続${repeatCount}回分）${betLabel}を台帳に記録しました`);
         } else {
           showToast(`📒 ${cfg.name} 第${baseRound}回（${rec.rank}）${betLabel}を購入台帳に記録しました`);
         }
@@ -5400,7 +5322,7 @@
       const history = APP_STATE.historyData[ticket.type] || [];
       const official = history.find(d => d.round === ticket.round);
       if (!official) {
-        return { status: 'pending', label: '抽選待ち（未確定）', official: null, prizeTitle: '', prizeAmount: '', prizeYen: 0, prizeNote: '' };
+        return { status: 'pending', label: '抽選待ち（未確定）', official: null, prizeTitle: '', prizeAmount: '', prizeNumeric: 0, prizeNote: '' };
       }
 
       const type = ticket.type;
@@ -5416,11 +5338,11 @@
               official,
               prizeTitle: 'ナンバーズ3 ミニ当選',
               prizeAmount: '約 9,000円（理論値）',
-              prizeYen: 9000,
+              prizeNumeric: 9000,
               prizeNote: '※1口200円あたりの理論値です。実際の配当金は販売実績・当選口数により変動します。'
             };
           }
-          return { status: 'lose', label: '落選（下2桁不一致）', official, prizeYen: 0 };
+          return { status: 'lose', label: '落選（下2桁不一致）', official, prizeNumeric: 0 };
         }
 
         let straightHits = 0;
@@ -5435,33 +5357,33 @@
         const bt = ticket.betType;
         const isN4 = type === 'numbers4';
 
-        const makeNWin = (title, amount, yen) => ({
+        const makeNWin = (title, amount, numVal) => ({
           status: 'win',
           label: `🎉 ${title}！`,
           official,
           prizeTitle: `${isN4 ? 'ナンバーズ4' : 'ナンバーズ3'} ${title}`,
           prizeAmount: amount,
-          prizeYen: yen,
+          prizeNumeric: numVal,
           prizeNote: '※1口200円あたりの理論値です。ダブル・トリプル数字や当選口数により実際の配当は変動します。'
         });
 
         if (bt === 'ストレート') {
           if (isStraight) return makeNWin('ストレート当選', isN4 ? '約 900,000円（理論値）' : '約 90,000円（理論値）', isN4 ? 900000 : 90000);
-          if (isBox) return { status: 'lose', label: '惜敗（ボックス一致／ストレート購入）', official, prizeYen: 0 };
-          if (isMini) return { status: 'lose', label: '惜敗（下2桁一致／ストレート購入）', official, prizeYen: 0 };
-          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（0桁一致）', official, prizeYen: 0 };
+          if (isBox) return { status: 'lose', label: '惜敗（ボックス一致／ストレート購入）', official, prizeNumeric: 0 };
+          if (isMini) return { status: 'lose', label: '惜敗（下2桁一致／ストレート購入）', official, prizeNumeric: 0 };
+          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（0桁一致）', official, prizeNumeric: 0 };
         }
 
         if (bt === 'ボックス') {
           if (isStraight) return makeNWin('ボックス当選（完全一致）', isN4 ? '約 37,500円〜（理論値）' : '約 15,000円〜（理論値）', isN4 ? 37500 : 15000);
           if (isBox) return makeNWin('ボックス当選', isN4 ? '約 37,500円〜（理論値）' : '約 15,000円〜（理論値）', isN4 ? 37500 : 15000);
-          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（不一致）', official, prizeYen: 0 };
+          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（不一致）', official, prizeNumeric: 0 };
         }
 
         if (bt === 'セット') {
           if (isStraight) return makeNWin('セット（ストレート）当選', isN4 ? '約 468,700円（理論値）' : '約 52,500円（理論値）', isN4 ? 468700 : 52500);
           if (isBox) return makeNWin('セット（ボックス）当選', isN4 ? '約 18,700円〜（理論値）' : '約 7,500円〜（理論値）', isN4 ? 18700 : 7500);
-          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（不一致）', official, prizeYen: 0 };
+          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（不一致）', official, prizeNumeric: 0 };
         }
 
         if (isStraight) return makeNWin('ストレート当選', isN4 ? '約 900,000円（理論値）' : '約 90,000円（理論値）', isN4 ? 900000 : 90000);
@@ -5471,7 +5393,7 @@
           status: 'lose',
           label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（0桁一致）',
           official,
-          prizeYen: 0
+          prizeNumeric: 0
         };
       }
 
@@ -5493,22 +5415,22 @@
         });
         if (bingoLines > 0) {
           const bingoPrizeMap = {
-            8: { tier: '1等（8ライン全成立）', amount: '約 5,550,000円（理論値・最高3,000万円）', yen: 5550000 },
-            6: { tier: '2等（6ライン成立）', amount: '約 300,000円（理論値）', yen: 300000 },
-            5: { tier: '3等（5ライン成立）', amount: '約 45,000円（理論値）', yen: 45000 },
-            4: { tier: '4等（4ライン成立）', amount: '約 18,200円（理論値）', yen: 18200 },
-            3: { tier: '5等（3ライン成立）', amount: '約 2,500円（理論値）', yen: 2500 },
-            2: { tier: '6等（2ライン成立）', amount: '約 700円（理論値）', yen: 700 },
-            1: { tier: '7等（1ライン成立）', amount: '200円（固定配当）', yen: 200 }
+            8: { tier: '1等（8ライン全成立）', amount: '約 5,550,000円（理論値・最高3,000万円）', numVal: 5550000 },
+            6: { tier: '2等（6ライン成立）', amount: '約 300,000円（理論値）', numVal: 300000 },
+            5: { tier: '3等（5ライン成立）', amount: '約 45,000円（理論値）', numVal: 45000 },
+            4: { tier: '4等（4ライン成立）', amount: '約 18,200円（理論値）', numVal: 18200 },
+            3: { tier: '5等（3ライン成立）', amount: '約 2,500円（理論値）', numVal: 2500 },
+            2: { tier: '6等（2ライン成立）', amount: '約 700円（理論値）', numVal: 700 },
+            1: { tier: '7等（1ライン成立）', amount: '200円（固定配当）', numVal: 200 }
           };
-          const info = bingoPrizeMap[bingoLines] || { tier: `${bingoLines}ライン成立`, amount: '約 200円〜（理論値）', yen: 200 };
+          const info = bingoPrizeMap[bingoLines] || { tier: `${bingoLines}ライン成立`, amount: '約 200円〜（理論値）', numVal: 200 };
           return {
             status: 'win',
             label: `🎉 ${bingoLines}ライン ビンゴ当選！（${slotHits}マス一致）`,
             official,
             prizeTitle: `ビンゴ5 ${info.tier}`,
             prizeAmount: info.amount,
-            prizeYen: info.yen,
+            prizeNumeric: info.numVal,
             prizeNote: '※1口200円あたりの理論値です。7等は原則200円、1〜6等は発売額と当選口数により変動します。'
           };
         }
@@ -5516,7 +5438,7 @@
           status: 'lose',
           label: `落選（${slotHits}マス一致 / 0ライン）`,
           official,
-          prizeYen: 0
+          prizeNumeric: 0
         };
       }
 
@@ -5526,7 +5448,7 @@
       let tierText = '';
       let prizeTitle = '';
       let prizeAmount = '';
-      let prizeYen = 0;
+      let prizeNumeric = 0;
       let prizeNote = '';
 
       if (type === 'loto6') {
@@ -5535,27 +5457,27 @@
           tierText = '🎉 1等当選！';
           prizeTitle = 'ロト6 1等（本数字6個一致）';
           prizeAmount = '約 2億円（理論値・CO時最高6億円）';
-          prizeYen = 200000000;
+          prizeNumeric = 200000000;
         } else if (mainHits === 5 && bonusHits >= 1) {
           tierText = '🎉 2等当選！';
           prizeTitle = 'ロト6 2等（本数字5個＋ボーナス1個）';
           prizeAmount = '約 1,000万円（理論値）';
-          prizeYen = 10000000;
+          prizeNumeric = 10000000;
         } else if (mainHits === 5) {
           tierText = '🎉 3等当選！';
           prizeTitle = 'ロト6 3等（本数字5個一致）';
           prizeAmount = '約 300,000円（理論値）';
-          prizeYen = 300000;
+          prizeNumeric = 300000;
         } else if (mainHits === 4) {
           tierText = '🎉 4等当選！';
           prizeTitle = 'ロト6 4等（本数字4個一致）';
           prizeAmount = '約 6,800円（理論値）';
-          prizeYen = 6800;
+          prizeNumeric = 6800;
         } else if (mainHits === 3) {
           tierText = '🎉 5等当選！';
           prizeTitle = 'ロト6 5等（本数字3個一致）';
           prizeAmount = '1,000円（原則固定）';
-          prizeYen = 1000;
+          prizeNumeric = 1000;
         }
       } else if (type === 'loto7') {
         prizeNote = '※1口300円あたりの理論値です。実際の当せん金は発売額と当せん口数により毎回変動します。';
@@ -5563,32 +5485,32 @@
           tierText = '🎉 1等当選！';
           prizeTitle = 'ロト7 1等（本数字7個一致）';
           prizeAmount = '約 6億円（理論値・CO時最高10億円）';
-          prizeYen = 600000000;
+          prizeNumeric = 600000000;
         } else if (mainHits === 6 && bonusHits >= 1) {
           tierText = '🎉 2等当選！';
           prizeTitle = 'ロト7 2等（本数字6個＋ボーナス1個）';
           prizeAmount = '約 730万円（理論値）';
-          prizeYen = 7300000;
+          prizeNumeric = 7300000;
         } else if (mainHits === 6) {
           tierText = '🎉 3等当選！';
           prizeTitle = 'ロト7 3等（本数字6個一致）';
           prizeAmount = '約 73万円（理論値）';
-          prizeYen = 730000;
+          prizeNumeric = 730000;
         } else if (mainHits === 5) {
           tierText = '🎉 4等当選！';
           prizeTitle = 'ロト7 4等（本数字5個一致）';
           prizeAmount = '約 9,100円（理論値）';
-          prizeYen = 9100;
+          prizeNumeric = 9100;
         } else if (mainHits === 4) {
           tierText = '🎉 5等当選！';
           prizeTitle = 'ロト7 5等（本数字4個一致）';
           prizeAmount = '約 1,400円（理論値）';
-          prizeYen = 1400;
+          prizeNumeric = 1400;
         } else if (mainHits === 3 && bonusHits >= 1) {
           tierText = '🎉 6等当選！';
           prizeTitle = 'ロト7 6等（本数字3個＋ボーナス1個）';
           prizeAmount = '約 1,000円（理論値）';
-          prizeYen = 1000;
+          prizeNumeric = 1000;
         }
       } else if (type === 'miniloto') {
         prizeNote = '※1口200円あたりの理論値です。4等は原則1,000円、1〜3等は発売額と当せん口数により変動します。';
@@ -5596,22 +5518,22 @@
           tierText = '🎉 1等当選！';
           prizeTitle = 'ミニロト 1等（本数字5個一致）';
           prizeAmount = '約 1,000万円（理論値）';
-          prizeYen = 10000000;
+          prizeNumeric = 10000000;
         } else if (mainHits === 4 && bonusHits >= 1) {
           tierText = '🎉 2等当選！';
           prizeTitle = 'ミニロト 2等（本数字4個＋ボーナス1個）';
           prizeAmount = '約 150,000円（理論値）';
-          prizeYen = 150000;
+          prizeNumeric = 150000;
         } else if (mainHits === 4) {
           tierText = '🎉 3等当選！';
           prizeTitle = 'ミニロト 3等（本数字4個一致）';
           prizeAmount = '約 10,000円（理論値）';
-          prizeYen = 10000;
+          prizeNumeric = 10000;
         } else if (mainHits === 3) {
           tierText = '🎉 4等当選！';
           prizeTitle = 'ミニロト 4等（本数字3個一致）';
           prizeAmount = '約 1,000円（原則固定）';
-          prizeYen = 1000;
+          prizeNumeric = 1000;
         }
       }
 
@@ -5622,7 +5544,7 @@
           official,
           prizeTitle,
           prizeAmount,
-          prizeYen,
+          prizeNumeric,
           prizeNote
         };
       }
@@ -5630,12 +5552,15 @@
         status: 'lose',
         label: `落選（本数字${mainHits}個${bonusHits ? `・B${bonusHits}個` : ''}一致）`,
         official,
-        prizeYen: 0
+        prizeNumeric: 0
       };
     }
 
-    function renderSingleTicketCardHtml(ticket) {
-      const evalRes = evaluateTicketMatch(ticket);
+    function getTicketUnitCost(type) {
+      return type === 'loto7' ? 300 : 200;
+    }
+
+    function renderSingleTicketCardHtml(ticket, evalRes) {
       const off = evalRes.official;
       const type = ticket.type;
 
@@ -5759,27 +5684,29 @@
 
       let winCount = 0;
       let judgedCount = 0;
-      let totalInvested = 0;
-      let totalPrizeYen = 0;
+      let judgedInvestTotal = 0;
+      let judgedPrizeTotal = 0;
 
+      const evalCache = new Map();
       APP_STATE.tickets.forEach(t => {
-        const price = LOTTERY_CONFIG[t.type]?.ticketPrice || 200;
         const res = evaluateTicketMatch(t);
+        evalCache.set(t.id, res);
+        const unitCost = getTicketUnitCost(t.type);
         if (res.status === 'win') {
           winCount++;
           judgedCount++;
-          totalInvested += price;
-          totalPrizeYen += (res.prizeYen || 0);
+          judgedInvestTotal += unitCost;
+          judgedPrizeTotal += (res.prizeNumeric || 0);
         } else if (res.status === 'lose') {
           judgedCount++;
-          totalInvested += price;
+          judgedInvestTotal += unitCost;
         }
       });
       const winRateStr = judgedCount > 0 ? `${Math.round((winCount / judgedCount) * 100)}%` : '-';
-      const roiStr = totalInvested > 0 ? `${Math.round((totalPrizeYen / totalInvested) * 100)}%` : '-';
+      const roiRateStr = judgedInvestTotal > 0 ? `${Math.round((judgedPrizeTotal / judgedInvestTotal) * 100)}%` : '-';
 
       const statsDashboardHtml = `
-        <div class="ledger-stats-grid">
+        <div class="ledger-stats-grid" style="margin-bottom:6px;">
           <div class="ledger-stat-card">
             <div class="ledger-stat-val">${APP_STATE.tickets.length}口</div>
             <div class="ledger-stat-lbl">累計記録数</div>
@@ -5792,16 +5719,18 @@
             <div class="ledger-stat-val">${winRateStr}</div>
             <div class="ledger-stat-lbl">確定分当選率</div>
           </div>
+        </div>
+        <div class="ledger-stats-grid">
           <div class="ledger-stat-card">
-            <div class="ledger-stat-val" style="color:#E8D7B7;">${formatYenCompact(totalInvested)}</div>
+            <div class="ledger-stat-val" style="font-size:13px;">${judgedInvestTotal.toLocaleString()}円</div>
             <div class="ledger-stat-lbl">確定分投資額</div>
           </div>
           <div class="ledger-stat-card">
-            <div class="ledger-stat-val" style="color:#4ADE80;">${formatYenCompact(totalPrizeYen)}</div>
+            <div class="ledger-stat-val" style="font-size:13px; color:#86EFAC;">${judgedPrizeTotal.toLocaleString()}円</div>
             <div class="ledger-stat-lbl">理論回収額</div>
           </div>
           <div class="ledger-stat-card">
-            <div class="ledger-stat-val" style="color:${totalPrizeYen >= totalInvested && totalInvested > 0 ? '#4ADE80' : '#E5B94C'};">${roiStr}</div>
+            <div class="ledger-stat-val" style="font-size:13px; color:#FDE047;">${roiRateStr}</div>
             <div class="ledger-stat-lbl">理論回収率</div>
           </div>
         </div>
@@ -5888,7 +5817,7 @@
       const filteredTickets = APP_STATE.tickets.filter(t => {
         if (APP_STATE.ledgerFilterType !== 'ALL' && t.type !== APP_STATE.ledgerFilterType) return false;
         if (APP_STATE.ledgerFilterStatus !== 'ALL') {
-          const st = evaluateTicketMatch(t).status;
+          const st = (evalCache.get(t.id) || evaluateTicketMatch(t)).status;
           if (st !== APP_STATE.ledgerFilterStatus) return false;
         }
         return true;
@@ -5901,71 +5830,68 @@
         ticketsListHtml = `<div style="text-align:center; padding:20px 12px; color:var(--ink-muted); font-size:12.5px;">選択中のフィルター条件に一致する記録はありません。</div>`;
       } else {
         const groupedEntries = [];
-        const groupMap = new Map();
+        const seriesMap = new Map();
 
         filteredTickets.forEach(ticket => {
-          const gKey = ticket.seriesId
-            ? `series_${ticket.seriesId}`
-            : `round_${ticket.type}_${ticket.round}_${ticket.savedAt}`;
-
-          if (!groupMap.has(gKey)) {
-            const grp = { key: gKey, tickets: [] };
-            groupMap.set(gKey, grp);
-            groupedEntries.push(grp);
+          if (ticket.seriesId) {
+            if (!seriesMap.has(ticket.seriesId)) {
+              const entry = { isGroup: true, seriesId: ticket.seriesId, items: [] };
+              seriesMap.set(ticket.seriesId, entry);
+              groupedEntries.push(entry);
+            }
+            seriesMap.get(ticket.seriesId).items.push(ticket);
+          } else {
+            groupedEntries.push({ isGroup: false, ticket });
           }
-          groupMap.get(gKey).tickets.push(ticket);
         });
 
-        ticketsListHtml = groupedEntries.map(grp => {
-          if (grp.tickets.length === 1) {
-            return renderSingleTicketCardHtml(grp.tickets[0]);
+        ticketsListHtml = groupedEntries.map(entry => {
+          if (!entry.isGroup || entry.items.length === 1) {
+            const singleT = entry.isGroup ? entry.items[0] : entry.ticket;
+            const res = evalCache.get(singleT.id) || evaluateTicketMatch(singleT);
+            return renderSingleTicketCardHtml(singleT, res);
           }
 
-          const first = grp.tickets[0];
-          const rounds = grp.tickets.map(x => x.round);
-          const minR = Math.min(...rounds);
-          const maxR = Math.max(...rounds);
-          const roundRangeStr = (minR === maxR) ? `第${minR}回` : `第${minR}回〜第${maxR}回`;
+          const items = entry.items.slice().sort((a, b) => a.round - b.round);
+          const first = items[0];
+          const last = items[items.length - 1];
+          const minR = first.round;
+          const maxR = last.round;
+          const roundSpanStr = minR === maxR ? `第${minR}回` : `第${minR}回〜第${maxR}回`;
 
-          let grpWins = 0;
-          let grpPending = 0;
-          grp.tickets.forEach(t => {
-            const st = evaluateTicketMatch(t).status;
-            if (st === 'win') grpWins++;
-            else if (st === 'pending') grpPending++;
+          let gWins = 0;
+          let gPending = 0;
+          items.forEach(it => {
+            const r = evalCache.get(it.id) || evaluateTicketMatch(it);
+            if (r.status === 'win') gWins++;
+            else if (r.status === 'pending') gPending++;
           });
 
-          const isExpanded = !!APP_STATE.expandedSeriesKeys[grp.key];
-          const numPreview = first.numbers
-            .map(n => n === null ? '*' : ((first.type === 'numbers3' || first.type === 'numbers4') ? String(n) : String(n).padStart(2, '0')))
-            .join('-');
-          const isSameNumbers = grp.tickets.every(t => t.numbers.join(',') === first.numbers.join(','));
-          const subPreviewText = isSameNumbers
-            ? `買い目: [${numPreview}]`
-            : `推奨${grp.tickets.length}口セット（記録日: ${first.savedAt}）`;
+          const isExpanded = APP_STATE.expandedSeriesGroups.has(entry.seriesId);
+          const seriesTitle = first.seriesLabel || 'シリーズ一括記録';
+          const winBadge = gWins > 0 ? `<span class="series-win-pill">🎉 当選${gWins}本!</span>` : '';
 
-          const winBadge = grpWins > 0 ? `<span class="series-win-pill">🎉 当選${grpWins}口あり！</span>` : '';
-          const pendBadge = grpPending > 0 ? `<span class="series-pending-pill">⏳ 抽選待ち${grpPending}口</span>` : '';
-
-          const innerCardsHtml = grp.tickets.map(t => renderSingleTicketCardHtml(t)).join('');
+          const innerCardsHtml = items.map(it => {
+            const res = evalCache.get(it.id) || evaluateTicketMatch(it);
+            return renderSingleTicketCardHtml(it, res);
+          }).join('');
 
           return `
-            <div class="series-group-card">
-              <div class="series-group-header" data-series-toggle="${grp.key}">
-                <div class="series-group-left">
-                  <div class="series-group-title">
-                    <span>${first.typeName} ${roundRangeStr}</span>
-                    <span class="series-count-pill">全${grp.tickets.length}口</span>
+            <div class="ticket-series-group">
+              <div class="series-group-header" data-toggle-series="${entry.seriesId}">
+                <div class="series-group-top">
+                  <span class="series-group-title">📦 ${first.typeName} ${roundSpanStr}（${seriesTitle}）</span>
+                  <div class="series-group-badges">
                     ${winBadge}
-                  </div>
-                  <div class="series-group-sub">
-                    <span>${subPreviewText}</span>
-                    ${pendBadge}
+                    <span class="series-count-pill">全${items.length}口 ${isExpanded ? '▲' : '▼'}</span>
                   </div>
                 </div>
-                <span class="series-toggle-indicator">${isExpanded ? '▲ 閉じる' : '▼ 展開'}</span>
+                <div class="series-group-sub">
+                  <span>記録日: ${first.savedAt} ／ 抽選待ち: ${gPending}口</span>
+                  <span style="font-weight:800; color:var(--crimson);">${isExpanded ? '折りたたむ' : 'タップして詳細展開'}</span>
+                </div>
               </div>
-              <div class="series-group-body ${isExpanded ? 'open' : ''}">
+              <div class="series-group-body ${isExpanded ? 'open' : ''}" id="seriesBody_${entry.seriesId}">
                 ${innerCardsHtml}
               </div>
             </div>
@@ -6044,13 +5970,14 @@
             : null;
 
           const savedDateStr = formatDateWithWeekday(new Date());
-          const manualSeriesId = mRepeat > 1 ? `manual_${Date.now()}_${Math.floor(Math.random() * 10000)}` : null;
+          const manualSeriesId = mRepeat > 1 ? ('manual_series_' + Date.now() + '_' + Math.floor(Math.random() * 10000)) : null;
 
           for (let offset = mRepeat - 1; offset >= 0; offset--) {
             const targetR = mRound + offset;
             const ticket = {
               id: Date.now() + '_' + offset + '_' + Math.floor(Math.random() * 100000),
               seriesId: manualSeriesId,
+              seriesLabel: mRepeat > 1 ? `手入力マイ買い目（連続${mRepeat}回）` : null,
               type: mType,
               typeName: cfg.name,
               round: targetR,
@@ -6107,16 +6034,20 @@
         });
       }
 
-      body.querySelectorAll('[data-series-toggle]').forEach(header => {
-        header.addEventListener('click', () => {
+      body.querySelectorAll('[data-toggle-series]').forEach(hdr => {
+        hdr.addEventListener('click', () => {
           SOUND_FX.play('step');
-          const key = header.dataset.seriesToggle;
-          APP_STATE.expandedSeriesKeys[key] = !APP_STATE.expandedSeriesKeys[key];
+          const sid = hdr.dataset.toggleSeries;
+          if (APP_STATE.expandedSeriesGroups.has(sid)) {
+            APP_STATE.expandedSeriesGroups.delete(sid);
+          } else {
+            APP_STATE.expandedSeriesGroups.add(sid);
+          }
           openLedgerModal(false);
         });
       });
 
-      // 1タップ即時削除ハンドラ
+      // 1-Tap Immediate Delete
       body.querySelectorAll('.ticket-del-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -6126,7 +6057,7 @@
           persistTickets();
           updateLedgerBadge();
           openLedgerModal(false);
-          showToast('🗑 購入記録を削除しました');
+          showToast('記録を削除しました');
         });
       });
 
@@ -6148,11 +6079,10 @@
       });
     }
 
-    /* ================= 14-DAY LUCKY CALENDAR MODAL (COMPACT + VOID TIME) ================= */
+    /* ================= 14-DAY LUCKY CALENDAR MODAL (COMPACT 3-ROW WITH VOID TIME) ================= */
     function openCalendarModal() {
       const body = document.getElementById('calendarModalBody');
       const today = new Date();
-      const voidMap = ASTRO_VOID_ENGINE.get14DayVoidMap(today);
       let html = '<div class="calendar-list">';
 
       for (let i = 0; i < 14; i++) {
@@ -6160,7 +6090,6 @@
         d.setDate(today.getDate() + i);
         const dateLabel = formatDateWithWeekday(d);
         const info = getAuspiciousInfoForDate(d);
-        const dayVoids = voidMap[i] || [];
 
         const isSuper = info.rokuyo === '大安' || info.tags.length > 0 || info.moonTags.length > 0;
 
@@ -6168,9 +6097,7 @@
           ? info.draws.map(dr => `<span class="draw-lotto-chip ${dr.major ? 'major' : ''}">${dr.name}</span>`).join('')
           : `<span class="draw-none-text">抽選なし</span>`;
 
-        const voidHtml = dayVoids.length > 0
-          ? `<span class="void-time-chip">⚠️ ${dayVoids.join(' / ')}</span>`
-          : `<span class="void-time-chip no-void">✨ なし（終日購入吉）</span>`;
+        const voidCls = info.voidInfo.hasVoid ? 'has-void' : 'no-void';
 
         html += `
           <div class="cal-row ${isSuper ? 'super-lucky' : ''}">
@@ -6190,8 +6117,8 @@
               <span class="cal-lunar-inline">${info.lunarStr}</span>
             </div>
             <div class="cal-void-line">
-              <span class="void-label-tag">🌘ボイド時間:</span>
-              ${voidHtml}
+              <span class="void-label">🌘ボイド時間:</span>
+              <span class="void-time-chip ${voidCls}">${info.voidInfo.text}</span>
             </div>
           </div>
         `;
@@ -6315,7 +6242,7 @@
       APP_STATE.isCustomMode = false;
       APP_STATE.customSeedOffset = 0;
       renderAll();
-      showToast('全期間累積統計の「公式本命」へ戻しました');
+      showToast('直近データの「公式本命」へ戻しました');
     });
 
     document.getElementById('openHistoryBtn').addEventListener('click', () => {
