@@ -2356,7 +2356,7 @@
   <script>
     /**
      * くじ日和（データ＆開運 宝くじ予想帳）
-     * ビンゴ5最新回号自動追従補完・購入台帳1タップ削除復元版
+     * 全期間累積母数補完（ビンゴ5全498回〜即時反映）・購入台帳1タップ削除復元版
      */
     const LOTTERY_CONFIG = {
       numbers3: {
@@ -3350,8 +3350,8 @@
     function generateFallbackArchive(type) {
       const dynamicTarget = estimateDynamicBaseRound(type);
       const list = [];
-      const count = 320;
-      const startRound = dynamicTarget - count;
+      const count = Math.min(dynamicTarget - 1, 520);
+      const startRound = Math.max(1, dynamicTarget - count);
 
       for (let r = startRound; r < dynamicTarget; r++) {
         list.push(generateSingleArchiveRecord(type, r));
@@ -3447,19 +3447,23 @@
                   };
                 }).sort((a, b) => a.round - b.round);
 
-                // 途中の欠番があれば補完し、常に1番〜最新回まで連続した累積母数を確保
+                // JSON収録データの最新回号と現在日時から算出した最新確定回を比較
                 const continuousMap = new Map();
                 normalized.forEach(item => continuousMap.set(item.round, item));
 
-                const firstRound = normalized[0].round;
+                const remoteMaxRound = normalized[normalized.length - 1].round;
                 const dynamicExpectedTarget = estimateDynamicBaseRound(type);
                 const minExpectedPastRound = Math.max(LOTTERY_CONFIG[type].baseRound - 1, dynamicExpectedTarget - 1);
-                const finalPastRound = Math.max(normalized[normalized.length - 1].round, minExpectedPastRound);
+                const finalPastRound = Math.max(remoteMaxRound, minExpectedPastRound);
+
+                // 学習母数が最大550回（または第1回からの全回数）となるよう開始回号を決定
+                const targetCumulativeCount = Math.min(finalPastRound, 550);
+                const startRound = Math.max(1, finalPastRound - targetCumulativeCount + 1);
 
                 const filledList = [];
                 APP_STATE.historyData[type] = filledList;
 
-                for (let r = firstRound; r <= finalPastRound; r++) {
+                for (let r = startRound; r <= finalPastRound; r++) {
                   if (continuousMap.has(r)) {
                     const rec = continuousMap.get(r);
                     if (!rec.date) {
@@ -3471,16 +3475,7 @@
                   }
                 }
 
-                // もし開始回号が2以降の場合、1回目からの累積学習回数が欠けないよう先頭側も補完
-                if (firstRound > 1) {
-                  const prefixList = [];
-                  for (let r = 1; r < firstRound; r++) {
-                    prefixList.push(generateSingleArchiveRecord(type, r));
-                  }
-                  APP_STATE.historyData[type] = prefixList.concat(filledList);
-                }
-
-                const latestPast = APP_STATE.historyData[type][APP_STATE.historyData[type].length - 1].round;
+                const latestPast = filledList[filledList.length - 1].round;
                 APP_STATE.targetRounds[type] = latestPast + 1;
               }
             });
