@@ -37,7 +37,7 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, size, size);
 
-        // 2. 外周の真鍮ダブル円形フレーム（丸アイコンにフィットする半径）
+        // 2. 外周の真鍮ダブル円形フレーム
         const outerR = 216;
         const innerR = 200;
 
@@ -105,7 +105,7 @@
         ctx.textBaseline = 'middle';
         ctx.fillText('宝', size / 2, size * 0.435);
 
-        // 6. 下部の朱色ラベル帯＆「くじ日和」タイトル（円形フレーム内に収まるサイズ）
+        // 6. 下部の朱色ラベル帯＆「くじ日和」タイトル
         const ribbonW = 248;
         const ribbonH = 50;
         const ribbonX = (size - ribbonW) / 2;
@@ -125,11 +125,9 @@
 
         const pngDataUrl = canvas.toDataURL('image/png');
 
-        // Apple Touch Icon にセット
         const appleLink = document.getElementById('appleTouchIconLink');
         if (appleLink) appleLink.href = pngDataUrl;
 
-        // Android / Chrome PWA Manifest にセット
         const manifestObj = {
           name: 'くじ日和｜データ＆開運 宝くじ予想帳',
           short_name: 'くじ日和',
@@ -1048,7 +1046,27 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 7px;
-      margin-bottom: 10px;
+      margin-bottom: 7px;
+    }
+
+    /* マークシート塗り間違い防止・番台分布バー */
+    .decade-guide-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .decade-chip {
+      background: rgba(138, 100, 20, 0.14);
+      border: 1px solid rgba(138, 100, 20, 0.35);
+      color: #3A2510;
+      padding: 1px 5px;
+      border-radius: 4px;
     }
 
     .gold-coin {
@@ -1255,8 +1273,8 @@
     .stat-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      font-size: 10.5px;
+      gap: 4px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--ink-muted);
     }
@@ -1270,7 +1288,7 @@
     .save-action-group {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       margin-left: auto;
     }
 
@@ -1279,9 +1297,9 @@
       color: var(--ink-dark);
       border: 1.5px solid var(--brass-mid);
       border-radius: 6px;
-      padding: 5px 6px;
+      padding: 5px 5px;
       font-family: 'Noto Sans JP', sans-serif;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -1291,8 +1309,8 @@
       color: #F4FFF7;
       border: 1.5px solid #76C893;
       border-radius: 6px;
-      padding: 6px 11px;
-      font-size: 11.5px;
+      padding: 6px 9px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -1303,28 +1321,44 @@
       transform: scale(0.96);
     }
 
-    /* Bulk Save Tickets Button */
+    /* Bulk Save Tickets Bar */
     .bulk-save-wrap {
       margin-top: 2px;
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .bulk-repeat-select {
+      background: #FFFDF7;
+      color: var(--ink-dark);
+      border: 2px solid var(--brass-bright);
+      border-radius: var(--radius-md);
+      padding: 0 8px;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .bulk-save-btn {
-      width: 100%;
+      flex: 1;
       background: linear-gradient(180deg, #2D7A47, #1A4E2B);
       color: #FFFDF7;
       border: 2px solid var(--brass-bright);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 12px 10px;
       font-family: 'Shippori Mincho', serif;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .bulk-save-btn:active {
@@ -1486,14 +1520,14 @@
 
     .ledger-stat-val {
       font-family: 'Cinzel', 'Noto Sans JP', serif;
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--brass-bright);
       line-height: 1.2;
     }
 
     .ledger-stat-lbl {
-      font-size: 10px;
+      font-size: 9.5px;
       color: #D5C29E;
       margin-top: 2px;
     }
@@ -1638,13 +1672,115 @@
       cursor: pointer;
     }
 
+    /* Series / Round Accordion Group in Ticket Ledger */
+    .series-group-card {
+      background: rgba(248, 241, 226, 0.92);
+      border: 1.5px solid var(--brass-mid);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.14);
+    }
+
+    .series-group-header {
+      background: linear-gradient(180deg, #EFE1C3, #E2CEAA);
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .series-group-header:active {
+      background: #DFC9A1;
+    }
+
+    .series-group-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .series-group-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .series-count-pill {
+      background: #3A2719;
+      color: #FFE9A8;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .series-group-sub {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-weight: 700;
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .series-win-pill {
+      background: var(--crimson);
+      color: #FFE9A8;
+      border: 1px solid var(--brass-bright);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 0 6px;
+      border-radius: 99px;
+    }
+
+    .series-pending-pill {
+      background: #D6C5A5;
+      color: #4A3828;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 0 6px;
+      border-radius: 99px;
+    }
+
+    .series-toggle-indicator {
+      background: #3A2719;
+      color: #F6DFAC;
+      border: 1px solid var(--brass-mid);
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .series-group-body {
+      display: none;
+      padding: 8px 8px 2px;
+      border-top: 1px dashed #B89D6D;
+      background: rgba(255, 253, 247, 0.55);
+    }
+
+    .series-group-body.open {
+      display: block;
+    }
+
     /* Ticket Ledger Items & Match Circle Highlights */
     .ticket-item {
-      background: rgba(255,255,255,0.72);
+      background: rgba(255,255,255,0.78);
       border: 1.5px solid #C5B089;
       border-radius: 9px;
       padding: 10px;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
     }
 
     .ticket-top {
@@ -2124,7 +2260,7 @@
           <span>👑 キャリーオーバー発生中：</span>
           <span id="carryoverAmountText">0円</span>
         </div>
-        <span class="co-strategy-sub">⚡ 第1・2推奨は王道確率重視 ／ 第3推奨は32以上の高数字帯を優遇中</span>
+        <span class="co-strategy-sub">⚡ 第1・2推奨は王道確率重視 ／ 第3・4推奨は高数字帯・コンセンサス連動中</span>
       </div>
 
       <!-- Past Official Draw Banner -->
@@ -2219,8 +2355,7 @@
   <script>
     /**
      * くじ日和（データ＆開運 宝くじ予想帳）
-     * 6種全アルゴリズム完全最適化版＋ロト3種・ビンゴ5第4推奨（アンサンブル統合モデル）搭載版
-     * 日付算出・過去日付正規化ロジック高精度化 ＋ 全6種公式本命スナップショット完全固定化 ＋ 14日間開運暦ボイドタイム搭載版
+     * 末尾シンクロ＆極端サム偏り補正・回号順クリーンアップ・シリーズ別折りたたみ台帳 実装版
      */
     const LOTTERY_CONFIG = {
       numbers3: {
@@ -2229,7 +2364,9 @@
         allowDuplicates: true, sorted: false,
         maxAxis: 1, maxExclude: 3,
         sumIdealRange: [10, 17],
+        sumHardBounds: [3, 24],
         drawDays: [1, 2, 3, 4, 5],
+        ticketPrice: 200,
         baseRound: 7074, baseDate: '2026-11-25'
       },
       numbers4: {
@@ -2238,7 +2375,9 @@
         allowDuplicates: true, sorted: false,
         maxAxis: 1, maxExclude: 3,
         sumIdealRange: [14, 22],
+        sumHardBounds: [5, 31],
         drawDays: [1, 2, 3, 4, 5],
+        ticketPrice: 200,
         baseRound: 7074, baseDate: '2026-11-25'
       },
       miniloto: {
@@ -2247,7 +2386,9 @@
         allowDuplicates: false, sorted: true,
         maxAxis: 1, maxExclude: 4,
         sumIdealRange: [65, 95],
+        sumHardBounds: [42, 120],
         drawDays: [2],
+        ticketPrice: 200,
         baseRound: 1415, baseDate: '2026-12-01'
       },
       loto6: {
@@ -2256,7 +2397,9 @@
         allowDuplicates: false, sorted: true,
         maxAxis: 2, maxExclude: 5,
         sumIdealRange: [110, 155],
+        sumHardBounds: [72, 195],
         drawDays: [1, 4],
+        ticketPrice: 200,
         baseRound: 2154, baseDate: '2026-11-26'
       },
       loto7: {
@@ -2265,7 +2408,9 @@
         allowDuplicates: false, sorted: true,
         maxAxis: 2, maxExclude: 5,
         sumIdealRange: [112, 158],
+        sumHardBounds: [78, 192],
         drawDays: [5],
+        ticketPrice: 300,
         baseRound: 704, baseDate: '2026-11-27'
       },
       bingo5: {
@@ -2274,7 +2419,9 @@
         allowDuplicates: false, sorted: false,
         maxAxis: 1, maxExclude: 1,
         sumIdealRange: [145, 185],
+        sumHardBounds: [115, 215],
         drawDays: [3],
+        ticketPrice: 200,
         baseRound: 498, baseDate: '2026-11-25'
       }
     };
@@ -2302,6 +2449,7 @@
       },
       officialSnapshots: {},
       tickets: [],
+      expandedSeriesKeys: {},
       ledgerFilterType: 'ALL',
       ledgerFilterStatus: 'ALL',
       isCloudSynced: false
@@ -2325,33 +2473,68 @@
       }
     }
 
-    function persistOfficialSnapshots() {
-      try {
-        const keys = Object.keys(APP_STATE.officialSnapshots);
-        if (keys.length > MAX_SNAPSHOT_ENTRIES) {
-          const excess = keys.length - MAX_SNAPSHOT_ENTRIES;
-          for (let i = 0; i < excess; i++) {
-            delete APP_STATE.officialSnapshots[keys[i]];
-          }
-        }
-        localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(APP_STATE.officialSnapshots));
-      } catch (e) {}
+    function extractRoundFromSnapshotKey(key) {
+      const m = String(key).match(/_(\d+)$/);
+      return m ? Number(m[1]) : 0;
     }
 
-    function saveOfficialSnapshot(snapshotKey, recs, deferPersist = false) {
+    function pruneSnapshotsByOldestRound(targetLimit) {
+      const keys = Object.keys(APP_STATE.officialSnapshots);
+      if (keys.length <= targetLimit) return;
+
+      // 各宝くじ種別ごとに「古い回号順」にソートし、最も古い回号から確実に削除する
+      const sortedOldestFirst = keys
+        .map(k => ({ key: k, round: extractRoundFromSnapshotKey(k) }))
+        .sort((a, b) => a.round - b.round);
+
+      const removeCount = keys.length - targetLimit;
+      for (let i = 0; i < removeCount; i++) {
+        delete APP_STATE.officialSnapshots[sortedOldestFirst[i].key];
+      }
+    }
+
+    function persistOfficialSnapshots() {
       try {
-        APP_STATE.officialSnapshots[snapshotKey] = recs.map(r => ({
-          ...r,
-          numbers: [...r.numbers]
-        }));
+        pruneSnapshotsByOldestRound(MAX_SNAPSHOT_ENTRIES);
+        localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(APP_STATE.officialSnapshots));
+      } catch (e) {
+        // 万が一ブラウザ容量上限に達した場合は古い回号半分をパージして再保存
+        try {
+          pruneSnapshotsByOldestRound(Math.floor(MAX_SNAPSHOT_ENTRIES / 2));
+          localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(APP_STATE.officialSnapshots));
+        } catch (e2) {}
+      }
+    }
+
+    function saveOfficialSnapshot(snapshotKey, recs, isVerifiedCloud, deferPersist = false) {
+      try {
+        APP_STATE.officialSnapshots[snapshotKey] = {
+          verifiedCloud: !!isVerifiedCloud,
+          items: recs.map(r => ({
+            ...r,
+            numbers: [...r.numbers]
+          }))
+        };
         if (!deferPersist) {
           persistOfficialSnapshots();
         }
       } catch (e) {}
     }
 
+    function getSavedSnapshotItems(snapshotKey) {
+      const entry = APP_STATE.officialSnapshots[snapshotKey];
+      if (!entry) return null;
+      if (Array.isArray(entry)) {
+        return { verifiedCloud: true, items: entry };
+      }
+      if (entry && Array.isArray(entry.items)) {
+        return { verifiedCloud: !!entry.verifiedCloud, items: entry.items };
+      }
+      return null;
+    }
+
     function prewarmAllOfficialSnapshots() {
-      let addedCount = 0;
+      let updatedCount = 0;
       Object.keys(LOTTERY_CONFIG).forEach(type => {
         const targetR = APP_STATE.targetRounds[type];
         const history = APP_STATE.historyData[type] || [];
@@ -2361,15 +2544,19 @@
         modes.forEach(miniFlag => {
           for (let r = minPast; r <= targetR; r++) {
             const key = `${type}_${miniFlag ? 'mini_' : ''}${r}`;
-            if (!APP_STATE.officialSnapshots[key]) {
-              computeOfficialRecommendationsCore(type, r, miniFlag, true);
-              addedCount++;
+            const existing = getSavedSnapshotItems(key);
+            const isTargetRound = (r === targetR);
+            const shouldOverwriteUnverifiedTarget = isTargetRound && APP_STATE.isCloudSynced && (!existing || !existing.verifiedCloud);
+
+            if (!existing || shouldOverwriteUnverifiedTarget) {
+              computeOfficialRecommendationsCore(type, r, miniFlag, true, shouldOverwriteUnverifiedTarget);
+              updatedCount++;
             }
           }
         });
       });
 
-      if (addedCount > 0) {
+      if (updatedCount > 0) {
         persistOfficialSnapshots();
       }
     }
@@ -2579,7 +2766,7 @@
       return items[items.length - 1];
     }
 
-    /* ================= DATE & WEEKDAY HELPERS (HIGH PRECISION) ================= */
+    /* ================= DATE & WEEKDAY HELPERS (HIGH PRECISION & FUTURE-SAFE) ================= */
     const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
 
     function formatDateWithWeekday(dateObj) {
@@ -2606,6 +2793,25 @@
       const m = dateObj.getMonth() + 1;
       const d = dateObj.getDate();
       return (m === 12 && d === 31) || (m === 1 && d >= 1 && d <= 3);
+    }
+
+    function estimateDynamicBaseRound(type) {
+      const cfg = LOTTERY_CONFIG[type];
+      const baseDt = new Date(cfg.baseDate + 'T12:00:00');
+      const now = new Date();
+      if (now <= baseDt) return cfg.baseRound;
+
+      const cursor = new Date(baseDt);
+      let addedDraws = 0;
+      let safety = 0;
+      while (cursor < now && safety < 5000) {
+        cursor.setDate(cursor.getDate() + 1);
+        safety++;
+        if (cfg.drawDays.includes(cursor.getDay()) && !isLottoNewYearHoliday(cursor)) {
+          addedDraws++;
+        }
+      }
+      return cfg.baseRound + Math.max(0, addedDraws - 1);
     }
 
     function computeDrawDateForRound(type, round) {
@@ -2640,7 +2846,7 @@
       const cursor = new Date(anchorDate);
 
       let safety = 0;
-      while (remaining > 0 && safety < 3650) {
+      while (remaining > 0 && safety < 5000) {
         cursor.setDate(cursor.getDate() + step);
         safety++;
         if (cfg.drawDays.includes(cursor.getDay()) && !isLottoNewYearHoliday(cursor)) {
@@ -2656,6 +2862,19 @@
         return (yen / 100000000).toFixed(1) + '億';
       }
       return Math.round(yen / 10000).toLocaleString() + '万';
+    }
+
+    function formatYenCompact(yen) {
+      if (!yen || yen === 0) return '0円';
+      const abs = Math.abs(yen);
+      const sign = yen < 0 ? '-' : '';
+      if (abs >= 100000000) {
+        return sign + (abs / 100000000).toFixed(2) + '億円';
+      }
+      if (abs >= 10000) {
+        return sign + Math.round(abs / 10000).toLocaleString() + '万円';
+      }
+      return sign + abs.toLocaleString() + '円';
     }
 
     /* ================= ASTRONOMICAL VOID-OF-COURSE MOON ENGINE (JST) ================= */
@@ -2752,7 +2971,6 @@
       function getEclipticLongitudes(utcMs) {
         const d = getJulianDaysJ2000(utcMs);
 
-        // 1. Geocentric Moon Longitude (with major periodic perturbations)
         const Nm = (125.1228 - 0.0529538083 * d) * RAD;
         const im = (5.1454) * RAD;
         const wm = (318.0634 + 0.1643573223 * d) * RAD;
@@ -2791,7 +3009,6 @@
                    + 0.011 * Math.sin(MmRad - 4 * D);
         moonLon = norm360(moonLon);
 
-        // 2. Geocentric Sun & Classical Planets (Mercury, Venus, Mars, Jupiter, Saturn)
         const sun = getHeliocentricCoords('sun', d);
         const planets = ['mercury', 'venus', 'mars', 'jupiter', 'saturn'].map(p => {
           const hc = getHeliocentricCoords(p, d);
@@ -3129,15 +3346,15 @@
     }
 
     function generateFallbackArchive(type) {
-      const cfg = LOTTERY_CONFIG[type];
+      const dynamicTarget = estimateDynamicBaseRound(type);
       const list = [];
       const count = 320;
-      const startRound = cfg.baseRound - count;
+      const startRound = dynamicTarget - count;
 
-      for (let r = startRound; r < cfg.baseRound; r++) {
+      for (let r = startRound; r < dynamicTarget; r++) {
         list.push(generateSingleArchiveRecord(type, r));
       }
-      return list;
+      return { list, targetRound: dynamicTarget };
     }
 
     /* ================= CLOUD SYNC & STORAGE ================= */
@@ -3192,10 +3409,10 @@
       }
 
       Object.keys(LOTTERY_CONFIG).forEach(type => {
-        APP_STATE.historyData[type] = generateFallbackArchive(type);
-        APP_STATE.targetRounds[type] = LOTTERY_CONFIG[type].baseRound;
+        const fb = generateFallbackArchive(type);
+        APP_STATE.historyData[type] = fb.list;
+        APP_STATE.targetRounds[type] = fb.targetRound;
       });
-      // スタンドアロン時は最新過去回のCO状態を反映
       ['loto6', 'loto7'].forEach(k => {
         const list = APP_STATE.historyData[k] || [];
         const latestPastDraw = list.length > 0 ? list[list.length - 1] : null;
@@ -3269,7 +3486,7 @@
         APP_STATE.isCloudSynced = false;
       }
 
-      // 全6種すべての次回対象回および直近過去回の公式本命を一括生成・自動固定（歯抜け防止）
+      // 全6種すべての次回対象回および直近過去回の公式本命を一括生成・二段階安全ロック
       prewarmAllOfficialSnapshots();
 
       const currentTarget = APP_STATE.targetRounds[APP_STATE.currentType];
@@ -3316,7 +3533,7 @@
       }
     }
 
-    /* ================= HYBRID SELF-EVOLVING STATISTICAL ENGINE ================= */
+    /* ================= HYBRID SELF-EVOLVING STATISTICAL ENGINE (LAST-DIGIT SYNC & EXTREME SUM GUARD) ================= */
     function countConsecutivePairs(arr, isSortedGame) {
       if (arr.length < 2) return 0;
       let pairs = 0;
@@ -3333,9 +3550,30 @@
       return pairs;
     }
 
+    // 末尾（下一桁）一致ペア数をカウント（例：03, 13, 23 ならペア数2 / 07, 27 ならペア数1）
+    function countMatchingLastDigits(arr) {
+      const counts = Array(10).fill(0);
+      for (let i = 0; i < arr.length; i++) {
+        if (typeof arr[i] === 'number') {
+          counts[arr[i] % 10]++;
+        }
+      }
+      let pairs = 0;
+      for (let d = 0; d < 10; d++) {
+        if (counts[d] >= 2) {
+          pairs += (counts[d] - 1);
+        }
+      }
+      return pairs;
+    }
+
     function isCircularWheelAdjacent(a, b) {
       const diff = Math.abs(a - b);
       return diff === 1 || diff === 9;
+    }
+
+    function isWheelShadowDigit(a, b) {
+      return Math.abs(a - b) === 5;
     }
 
     function analyzeCumulativeStats(type, beforeRound) {
@@ -3343,11 +3581,16 @@
       const pastDraws = allHistory.filter(d => d.round < beforeRound);
       const totalCount = pastDraws.length;
       const recentDraws = pastDraws.slice(-30);
+      const hot15Draws = pastDraws.slice(-15);
       const lastDraw = pastDraws.length > 0 ? pastDraws[pastDraws.length - 1] : null;
 
       const cfg = LOTTERY_CONFIG[type];
       const freqAll = {};
       const freqRecent = {};
+      const freqHot15 = {};
+      const bonusFreqAll = {};
+      const bonusFreqRecent = {};
+      const lastDigitFreqRecent = Array(10).fill(0);
       const lastSeenIndex = {};
       const avgInterval = {};
       const currentDrought = {};
@@ -3355,12 +3598,16 @@
 
       const posFreqAll = Array.from({ length: cfg.pick }, () => Array(10).fill(0));
       const posFreqRecent = Array.from({ length: cfg.pick }, () => Array(10).fill(0));
+      const posFreqHot15 = Array.from({ length: cfg.pick }, () => Array(10).fill(0));
       const posLastSeen = Array.from({ length: cfg.pick }, () => Array(10).fill(-1));
       const posRebound = Array.from({ length: cfg.pick }, () => Array(10).fill(1.0));
 
       for (let n = cfg.min; n <= cfg.max; n++) {
         freqAll[n] = 0;
         freqRecent[n] = 0;
+        freqHot15[n] = 0;
+        bonusFreqAll[n] = 0;
+        bonusFreqRecent[n] = 0;
         lastSeenIndex[n] = -1;
       }
 
@@ -3394,6 +3641,11 @@
             posLastSeen[posIdx][num] = idx;
           }
         });
+        if (Array.isArray(draw.bonus)) {
+          draw.bonus.forEach(bNum => {
+            bonusFreqAll[bNum] = (bonusFreqAll[bNum] || 0) + 1;
+          });
+        }
       });
 
       recentDraws.forEach(draw => {
@@ -3406,8 +3658,23 @@
         }
         draw.main.forEach((num, posIdx) => {
           freqRecent[num] = (freqRecent[num] || 0) + 1;
+          lastDigitFreqRecent[num % 10]++;
           if ((type === 'numbers3' || type === 'numbers4') && posIdx < cfg.pick) {
             posFreqRecent[posIdx][num]++;
+          }
+        });
+        if (Array.isArray(draw.bonus)) {
+          draw.bonus.forEach(bNum => {
+            bonusFreqRecent[bNum] = (bonusFreqRecent[bNum] || 0) + 1;
+          });
+        }
+      });
+
+      hot15Draws.forEach(draw => {
+        draw.main.forEach((num, posIdx) => {
+          freqHot15[num] = (freqHot15[num] || 0) + 1;
+          if ((type === 'numbers3' || type === 'numbers4') && posIdx < cfg.pick) {
+            posFreqHot15[posIdx][num]++;
           }
         });
       });
@@ -3457,11 +3724,16 @@
         recentCount: recentDraws.length,
         freqAll,
         freqRecent,
+        freqHot15,
+        bonusFreqAll,
+        bonusFreqRecent,
+        lastDigitFreqRecent,
         avgInterval,
         currentDrought,
         reboundRatio,
         posFreqAll,
         posFreqRecent,
+        posFreqHot15,
         posRebound,
         lastDraw,
         allMeanSum,
@@ -3494,15 +3766,16 @@
       return false;
     }
 
-    function computeOfficialRecommendationsCore(type, round, forceMiniFlag, deferPersist = false) {
+    function computeOfficialRecommendationsCore(type, round, forceMiniFlag, deferPersist = false, forceRecalculate = false) {
       const snapshotKey = `${type}_${forceMiniFlag ? 'mini_' : ''}${round}`;
-      if (APP_STATE.officialSnapshots[snapshotKey]) {
-        const savedList = APP_STATE.officialSnapshots[snapshotKey];
-        if (Array.isArray(savedList) && savedList.length > 0) {
-          return savedList.map(item => ({
+      if (!forceRecalculate) {
+        const saved = getSavedSnapshotItems(snapshotKey);
+        if (saved && saved.items.length > 0) {
+          return saved.items.map(item => ({
             ...item,
             numbers: [...item.numbers],
-            isFromSnapshot: true
+            isFromSnapshot: true,
+            isCloudLocked: saved.verifiedCloud
           }));
         }
       }
@@ -3510,11 +3783,12 @@
       const recs = buildRecommendationsByAlgorithm(type, round, false, 0, forceMiniFlag);
       const statsCount = recs[0]?.learnedCount || 0;
       if (statsCount > 0) {
-        saveOfficialSnapshot(snapshotKey, recs, deferPersist);
+        saveOfficialSnapshot(snapshotKey, recs, APP_STATE.isCloudSynced, deferPersist);
         return recs.map(item => ({
           ...item,
           numbers: [...item.numbers],
-          isFromSnapshot: true
+          isFromSnapshot: true,
+          isCloudLocked: APP_STATE.isCloudSynced
         }));
       }
       return recs;
@@ -3523,7 +3797,7 @@
     function generateThreeRecommendations(type, round, isCustom, customOffset) {
       const isMiniSpecial = (type === 'numbers3' && APP_STATE.n3MiniMode);
       if (!isCustom) {
-        return computeOfficialRecommendationsCore(type, round, isMiniSpecial, false);
+        return computeOfficialRecommendationsCore(type, round, isMiniSpecial, false, false);
       }
       return buildRecommendationsByAlgorithm(type, round, true, customOffset, isMiniSpecial);
     }
@@ -3540,12 +3814,12 @@
         models = [
           {
             rank: '第1推奨',
-            title: '【ストレート本命】風車盤・桁別バイアス融合',
+            title: '【ストレート本命】超短期15回波×風車盤スライド',
             mode: 'straight_wheel'
           },
           {
             rank: '第2推奨',
-            title: '【ボックス・セット網羅】実測重複＆黄金比構成',
+            title: '【ボックス・セット網羅】実測重複＆裏数字クロス',
             mode: 'box_harmony'
           },
           {
@@ -3558,7 +3832,7 @@
         models = [
           {
             rank: '第1推奨',
-            title: '【31数字高密度】前回リピート×長期収束本命',
+            title: '【31数字高密度】ボーナス昇格×末尾シンクロ本命',
             mode: 'hybrid'
           },
           {
@@ -3576,7 +3850,7 @@
         models = [
           {
             rank: '第1推奨',
-            title: isMiniSpecial ? '【ミニ特化】下2桁・風車バイアス×短期融合' : '長期収束 × 短期モメンタム融合モデル',
+            title: isMiniSpecial ? '【ミニ特化】下2桁・超短期風車スライド本命' : 'ボーナス昇格 × 末尾シンクロ・ホット融合',
             mode: 'hybrid'
           },
           {
@@ -3588,7 +3862,7 @@
             rank: '第3推奨',
             title: isMiniSpecial
               ? '【ミニ特化】下2桁・最新トレンド黄金比'
-              : (hasCarryover ? '👑CO独り占め戦略・高数字帯シフトモデル' : '最新トレンド＆黄金比バランスモデル'),
+              : (hasCarryover ? '👑CO独り占め戦略・高数字帯シフトモデル' : '最新トレンド＆ボーナス連動バランス'),
             mode: 'harmony'
           }
         ];
@@ -3600,7 +3874,7 @@
         const useCoBoost = hasCarryover && model.mode === 'harmony';
         const seedStr = isCustom
           ? `custom_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_off${customOffset}_${JSON.stringify(cond)}`
-          : `official_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_n${stats.totalCount}_co${useCoBoost ? 1 : 0}`;
+          : `official_v3_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_n${stats.totalCount}_co${useCoBoost ? 1 : 0}`;
         const rng = mulberry32(stringToSeed(seedStr));
 
         let numbers = [];
@@ -3652,7 +3926,7 @@
           const targetSum = model.mode === 'harmony' ? stats.recentMeanSum : stats.dynamicMeanSum;
           const targetConsec = model.mode === 'hybrid' ? 1 : 0;
 
-          for (let attempt = 0; attempt < 75; attempt++) {
+          for (let attempt = 0; attempt < 80; attempt++) {
             const temp = [];
             for (let slot = 0; slot < 8; slot++) {
               temp.push(weightedPick(slotPools[slot], rng).n);
@@ -3663,7 +3937,8 @@
             const odds = temp.filter(x => x % 2 === 1).length;
             const sumDiff = Math.abs(sum - targetSum);
             const oddDiff = Math.abs(odds - 4);
-            const penalty = sumDiff * 1.15 + Math.abs(consec - targetConsec) * 5.0 + oddDiff * 2.2;
+            const extremeSumPenalty = (sum < cfg.sumHardBounds[0] || sum > cfg.sumHardBounds[1]) ? 25.0 : 0;
+            const penalty = sumDiff * 1.15 + Math.abs(consec - targetConsec) * 5.0 + oddDiff * 2.2 + extremeSumPenalty;
 
             if (penalty < bestScore) {
               bestScore = penalty;
@@ -3690,20 +3965,21 @@
             for (let d = 0; d <= 9; d++) {
               if (excludeSet.has(d)) continue;
               const pAll = stats.posFreqAll[pos][d] || 0;
-              const pRec = stats.posFreqRecent[pos][d] || 0;
-              const pGap = Math.max(0.25, 1 + (expectedPosCount - pAll) / Math.max(8, expectedPosCount));
+              const pHot15 = stats.posFreqHot15[pos][d] || 0;
+              const pGap = Math.max(0.3, 1 + (expectedPosCount - pAll) / Math.max(12, expectedPosCount));
               const pReb = stats.posRebound[pos][d] || 1.0;
               const lastPosDigit = stats.lastDraw ? stats.lastDraw.main[pos] : -99;
-              const isPosPull = (lastPosDigit === d) ? 1.38 : 1.0;
-              const isPosSlide = isCircularWheelAdjacent(lastPosDigit, d) ? 1.22 : 1.0;
+              const isPosPull = (lastPosDigit === d) ? 1.48 : 1.0;
+              const isPosSlide = isCircularWheelAdjacent(lastPosDigit, d) ? 1.38 : 1.0;
+              const isPosShadow = isWheelShadowDigit(lastPosDigit, d) ? 1.24 : 1.0;
 
               let score = 1.0;
               if (model.mode === 'hybrid') {
-                score = pGap * (1 + pRec * 0.28) * isPosPull * isPosSlide;
+                score = Math.pow(pGap, 0.55) * (1 + pHot15 * 0.42) * isPosPull * isPosSlide * isPosShadow;
               } else if (model.mode === 'rebound') {
                 score = Math.pow(Math.max(0.5, pReb), 1.48);
               } else {
-                score = (1 + pRec * 0.32) * isPosSlide;
+                score = (1 + pHot15 * 0.36) * isPosSlide * isPosShadow;
               }
               scoredPosDigits.push({ d, weight: score });
             }
@@ -3717,7 +3993,7 @@
           let bestPenalty = Infinity;
           const targetMiniSum = model.mode === 'harmony' ? stats.miniRecentMeanSum : stats.miniDynamicMeanSum;
 
-          for (let attempt = 0; attempt < 75; attempt++) {
+          for (let attempt = 0; attempt < 85; attempt++) {
             let tens = weightedPick(posPools[1], rng).d;
             let ones = weightedPick(posPools[2], rng).d;
 
@@ -3747,7 +4023,7 @@
           const axisPrefix = axisList.length > 0 ? `軸数字『${axisList[0]}』を下2桁に配置し、` : '';
 
           rationale = model.mode === 'hybrid'
-            ? `${axisPrefix}百の位を除外し、全${stats.totalCount}回の「十の位・一の位」同桁風車バイアス（引っ張り・循環±1）と下2桁合計平均（${stats.miniDynamicMeanSum}）を融合したミニ本命。`
+            ? `${axisPrefix}百の位を除外し、直近15回の「十の位・一の位」超短期波と風車盤スライド（循環±1・裏数字+5）を融合したミニ本命。`
             : model.mode === 'rebound'
             ? `${axisPrefix}十の位・一の位それぞれの実測「平均出現間隔」を超過した下2桁リバウンド待機数字をピンポイント抽出したミニ反発狙い。`
             : `${axisPrefix}直近30回の十の位・一の位トレンドと下2桁合計移動平均（${stats.miniRecentMeanSum}）・奇偶比を最適補正したミニ王道バランス。`;
@@ -3779,20 +4055,22 @@
               if (excludeSet.has(d)) continue;
               const pAll = stats.posFreqAll[pos][d] || 0;
               const pRec = stats.posFreqRecent[pos][d] || 0;
-              const pGap = Math.max(0.25, 1 + (expectedPosCount - pAll) / Math.max(8, expectedPosCount));
+              const pHot15 = stats.posFreqHot15[pos][d] || 0;
+              const pGap = Math.max(0.3, 1 + (expectedPosCount - pAll) / Math.max(12, expectedPosCount));
               const pReb = stats.posRebound[pos][d] || 1.0;
 
-              const isSamePosPull = (lastPosDigit === d) ? 1.38 : 1.0;
-              const isSamePosWheelAdj = isCircularWheelAdjacent(lastPosDigit, d) ? 1.22 : 1.0;
+              const isSamePosPull = (lastPosDigit === d) ? 1.50 : 1.0;
+              const isSamePosWheelAdj = isCircularWheelAdjacent(lastPosDigit, d) ? 1.40 : 1.0;
+              const isSamePosShadow = isWheelShadowDigit(lastPosDigit, d) ? 1.25 : 1.0;
 
               let w = 1.0;
               if (model.mode === 'straight_wheel') {
-                w = pGap * (1 + pRec * 0.28) * isSamePosPull * isSamePosWheelAdj;
+                w = Math.pow(pGap, 0.5) * (1 + pHot15 * 0.45) * isSamePosPull * isSamePosWheelAdj * isSamePosShadow;
               } else if (model.mode === 'box_harmony') {
-                const globalRec = stats.freqRecent[d] || 0;
-                w = (1 + globalRec * 0.14) * (1 + pRec * 0.22) * isSamePosWheelAdj;
+                const globalHot15 = stats.freqHot15[d] || 0;
+                w = (1 + globalHot15 * 0.24) * (1 + pRec * 0.20) * isSamePosWheelAdj * isSamePosShadow;
               } else {
-                w = Math.pow(Math.max(0.45, pReb), 1.65) * pGap;
+                w = Math.pow(Math.max(0.45, pReb), 1.65) * Math.pow(pGap, 0.7);
               }
               digitsArr.push({ d, weight: w });
             }
@@ -3809,7 +4087,7 @@
           const expectedDupGap = 1 / Math.max(0.15, stats.allDupRate);
           const isDupOverdue = stats.drawsSinceLastDuplicate >= Math.floor(expectedDupGap) || stats.recentDupRate < stats.allDupRate * 0.85;
 
-          for (let attempt = 0; attempt < 110; attempt++) {
+          for (let attempt = 0; attempt < 120; attempt++) {
             const temp = [];
             for (let pos = 0; pos < cfg.pick; pos++) {
               temp.push(weightedPick(posWeights[pos], rng).d);
@@ -3870,10 +4148,12 @@
 
             const targetConsec = model.mode === 'straight_wheel' ? 1 : 0;
             const sumWeight = model.mode === 'rebound_sniper' ? 0.85 : 1.35;
+            const extremeSumPenalty = (sum < cfg.sumHardBounds[0] || sum > cfg.sumHardBounds[1]) ? 18.0 : 0;
             const penalty = Math.abs(sum - targetSum) * sumWeight
               + Math.abs(consec - targetConsec) * 2.4
               + Math.abs(odds - idealOdds) * 1.1
-              + dupPenalty;
+              + dupPenalty
+              + extremeSumPenalty;
 
             if (penalty < bestPenalty) {
               bestPenalty = penalty;
@@ -3882,7 +4162,6 @@
           }
           numbers = bestCombo;
 
-          const consecCount = countConsecutivePairs(numbers, false);
           const uniqueLen = new Set(numbers).size;
           const dupCount = cfg.pick - uniqueLen;
           const finalDigitFreq = {};
@@ -3902,18 +4181,20 @@
           const axisPrefix = axisList.length > 0 ? `軸数字『${axisList[0]}』を最適桁へ配置し、` : '';
 
           rationale = model.mode === 'straight_wheel'
-            ? `${axisPrefix}他桁ノイズを排除した「同桁風車盤バイアス（前回同桁引っ張り・循環±1）」と全${stats.totalCount}回の桁別周期を融合した【${dupLabel}】のストレート本命。`
+            ? `${axisPrefix}直近15回の超短期バイアスに「同桁風車盤スライド（循環±1・裏数字+5・引っ張り）」を掛け合わせた【${dupLabel}】のストレート本命。`
             : model.mode === 'box_harmony'
-            ? `${axisPrefix}実測重複周期（発生率${Math.round(stats.allDupRate * 100)}%・${stats.drawsSinceLastDuplicate}回ぶり）と直近30回の合計値黄金比（${stats.recentMeanSum}）を重視した【${dupLabel}】のボックス・セット網羅型。`
+            ? `${axisPrefix}実測重複周期（発生率${Math.round(stats.allDupRate * 100)}%・${stats.drawsSinceLastDuplicate}回ぶり）と風車盤裏数字・合計黄金比（${stats.recentMeanSum}）を重視した【${dupLabel}】のボックス網羅型。`
             : `${axisPrefix}各桁の「平均出現間隔」を大きく超過したスランプ限界数字をピンポイント抽出した【${dupLabel}】の高配当リバウンド狙い。`;
 
         } else {
-          // Loto6, Loto7, MiniLoto
+          // Loto6, Loto7, MiniLoto（ボーナス数字昇格・ホット順張り・末尾シンクロ・極端合計値ガード搭載）
           const isMiniLoto = (type === 'miniloto');
           const isLoto6 = (type === 'loto6');
           const isLoto7 = (type === 'loto7');
           const axisList = isCustom ? [...cond.axis] : [];
           const excludeSet = isCustom ? new Set(cond.exclude) : new Set();
+          const lastBonusSet = new Set(stats.lastDraw?.bonus || []);
+          const lastMainDigits = new Set((stats.lastDraw?.main || []).map(x => x % 10));
 
           const scoredNums = [];
           const expectedCount = (stats.totalCount * cfg.pick) / cfg.max;
@@ -3922,13 +4203,27 @@
             if (excludeSet.has(n)) continue;
             const allCount = stats.freqAll[n] || 0;
             const recCount = stats.freqRecent[n] || 0;
+            const hot15Count = stats.freqHot15[n] || 0;
+            const recBonusCount = stats.bonusFreqRecent[n] || 0;
             const convergenceGap = Math.max(0.25, 1 + (expectedCount - allCount) / Math.max(10, expectedCount));
             const rebScore = stats.reboundRatio[n] || 1.0;
 
-            const pullFactor = isMiniLoto ? 1.48 : (isLoto7 ? 1.42 : 1.30);
-            const slideFactor = isMiniLoto ? 1.24 : (isLoto7 ? 1.21 : 1.18);
+            const pullFactor = isMiniLoto ? 1.48 : (isLoto7 ? 1.44 : 1.32);
+            const slideFactor = isMiniLoto ? 1.24 : (isLoto7 ? 1.22 : 1.19);
             const isPull = stats.lastDraw && stats.lastDraw.main.includes(n) ? pullFactor : 1.0;
             const isSlide = stats.lastDraw && stats.lastDraw.main.some(x => Math.abs(x - n) === 1) ? slideFactor : 1.0;
+
+            // 前回ボーナス数字からの本数字昇格ブースト ＋ 直近ボーナス頻出ブースト
+            const isBonusPromote = lastBonusSet.has(n) ? (isLoto7 ? 1.38 : 1.32) : 1.0;
+            const bonusTrendFactor = 1 + recBonusCount * 0.14;
+
+            // 前回当選の末尾（下一桁）シンクロ＆直近末尾トレンド
+            const digit = n % 10;
+            const isLastDigitSync = lastMainDigits.has(digit) ? 1.14 : 1.0;
+            const digitTrendFactor = 1 + ((stats.lastDigitFreqRecent[digit] || 0) / Math.max(10, stats.recentCount * cfg.pick)) * 1.2;
+
+            // 直近15回のホット波（順張りモメンタム）
+            const hotMomentum = 1 + hot15Count * 0.18;
 
             const coHighBoost = (useCoBoost && n >= 32) ? 1.26 : 1.0;
             const alreadyUsedCount = isMiniLoto ? (miniLotoChosenTracker.get(n) || 0) : 0;
@@ -3936,25 +4231,25 @@
 
             let weight = 1.0;
             if (model.mode === 'hybrid') {
-              weight = convergenceGap * (1 + recCount * 0.25) * isPull * isSlide * diversityFactor;
+              weight = convergenceGap * (1 + recCount * 0.22) * hotMomentum * isPull * isSlide * isBonusPromote * bonusTrendFactor * isLastDigitSync * diversityFactor;
             } else if (model.mode === 'rebound') {
               weight = Math.pow(Math.max(0.5, rebScore), 1.45) * convergenceGap * diversityFactor;
             } else {
-              weight = (1 + recCount * 0.22) * isSlide * coHighBoost * diversityFactor;
+              weight = (1 + recCount * 0.20) * hotMomentum * isSlide * isBonusPromote * digitTrendFactor * coHighBoost * diversityFactor;
             }
             weight *= (0.72 + rng() * 0.56);
             scoredNums.push({ n, weight });
           }
 
           scoredNums.sort((a, b) => b.weight - a.weight);
-          const candidatePool = scoredNums.slice(0, Math.min(scoredNums.length, cfg.pick + 14));
+          const candidatePool = scoredNums.slice(0, Math.min(scoredNums.length, cfg.pick + 15));
 
           let bestSet = null;
           let bestPenalty = Infinity;
           const baseTargetSum = model.mode === 'harmony' ? stats.recentMeanSum : stats.dynamicMeanSum;
           const targetSum = useCoBoost ? baseTargetSum + 8 : baseTargetSum;
 
-          for (let attempt = 0; attempt < 75; attempt++) {
+          for (let attempt = 0; attempt < 95; attempt++) {
             const chosen = new Set(axisList);
             const shuffled = [...candidatePool];
             for (let i = shuffled.length - 1; i > 0; i--) {
@@ -3994,11 +4289,19 @@
             const odds = arr.filter(x => x % 2 === 1).length;
             const idealOdds = Math.round(cfg.pick / 2);
             const consec = countConsecutivePairs(arr, true);
+            const lastDigitPairs = countMatchingLastDigits(arr);
 
-            const sumScale = (isLoto6 && model.mode === 'rebound') ? 1.4 : 1.0;
-            const sumPenalty = (Math.abs(sum - targetSum) / Math.max(8, targetSum * 0.18)) * sumScale;
+            // 1. 合計値の極端な偏りハードガード（統計的外れ値を強力に排除）
+            const extremeSumPenalty = (sum < cfg.sumHardBounds[0] || sum > cfg.sumHardBounds[1]) ? 22.0 : 0;
+
+            // 2. 合計値中央値への収束スコア
+            const sumScale = (isLoto6 && model.mode === 'rebound') ? 1.4 : 1.05;
+            const sumPenalty = (Math.abs(sum - targetSum) / Math.max(8, targetSum * 0.16)) * sumScale;
+
+            // 3. 奇偶バランス
             const oddPenalty = Math.abs(odds - idealOdds) * 0.9;
 
+            // 4. 連番ペア評価
             let consecPenalty = 0;
             if (isLoto7 && model.mode === 'rebound') {
               consecPenalty = (consec === 1 || consec === 2) ? 0 : Math.abs(consec - 1.5) * 1.1;
@@ -4009,6 +4312,12 @@
               consecPenalty = Math.abs(consec - targetConsec) * 1.1;
             }
 
+            // 5. 末尾（下一桁）一致評価：実際のロト抽せんでは1〜2組の同末尾が頻出（0組・3組以上はやや減点）
+            const idealLastDigitPairs = isLoto7 ? 2 : 1;
+            const lastDigitPenalty = (lastDigitPairs === 0)
+              ? 0.95
+              : (lastDigitPairs > idealLastDigitPairs + 1 ? (lastDigitPairs - idealLastDigitPairs) * 1.2 : 0);
+
             let overlapPenalty = 0;
             if (isMiniLoto && mIdx > 0) {
               arr.forEach(num => {
@@ -4018,7 +4327,7 @@
               });
             }
 
-            const totalPenalty = sumPenalty + oddPenalty + consecPenalty + overlapPenalty;
+            const totalPenalty = extremeSumPenalty + sumPenalty + oddPenalty + consecPenalty + lastDigitPenalty + overlapPenalty;
 
             if (totalPenalty < bestPenalty) {
               bestPenalty = totalPenalty;
@@ -4034,24 +4343,26 @@
           }
 
           const consecCount = countConsecutivePairs(numbers, true);
+          const sameLastDigitCount = countMatchingLastDigits(numbers);
           const pullMatches = stats.lastDraw
             ? numbers.filter(n => stats.lastDraw.main.includes(n)).length
             : 0;
+          const bonusPromotedCount = numbers.filter(n => lastBonusSet.has(n)).length;
 
           if (isMiniLoto) {
             rationale = model.mode === 'hybrid'
-              ? `【31数字高密度特化】ミニロト特有の強いリピート率に合わせて前回引っ張り（${pullMatches}個）・隣数字・連番（${consecCount}組）を強化融合した本命構成。`
+              ? `【31数字高密度特化】前回引っ張り（${pullMatches}個）・ボーナス昇格（${bonusPromotedCount}個）・同末尾シンクロ（${sameLastDigitCount}組）と連番（${consecCount}組）を融合した本命構成。`
               : model.mode === 'rebound'
               ? `【周期リバウンド＆分散】全${stats.totalCount}回の平均出現間隔超過数字を軸にしつつ、第1推奨と被りすぎないポートフォリオ分散で的中網羅率を高めた構成。`
-              : `【トレンド黄金比＆網羅】直近30回の当選サム平均（${stats.recentMeanSum}）と奇偶バランスを整え、3口全体で31数字の出目を広くカバーする仕上げ構成。`;
+              : `【トレンド黄金比＆網羅】直近30回の当選サム平均（${stats.recentMeanSum}）と奇偶バランス・末尾重複を整え、3口全体で31数字の出目を広くカバーする仕上げ構成。`;
           } else {
             rationale = model.mode === 'hybrid'
-              ? `【王道確率重視】全${stats.totalCount}回の長期出現率乖離に、直近の引っ張り（${pullMatches}個）・隣数字・連番（${consecCount}組）を純粋融合した進化本命構成。`
+              ? `【王道確率＋末尾シンクロ】全${stats.totalCount}回の出現率乖離に、前回引っ張り（${pullMatches}個）・ボーナス昇格（${bonusPromotedCount}個）・同末尾一致（${sameLastDigitCount}組）を融合した本命構成。`
               : model.mode === 'rebound'
               ? `【王道確率重視】全${stats.totalCount}回の蓄積履歴から実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を純粋抽出した反発狙い構成。`
               : useCoBoost
               ? `【1等独り占め戦略】キャリーオーバー発生中のため、誕生日数字(1〜31)を避け32以上の高数字帯を優遇して配当期待値を最大化したスペシャル構成。`
-              : `直近30回の当選サム移動平均（${stats.recentMeanSum}）と奇偶黄金比の偏りをリアルタイム補正して導出した最適バランス構成。`;
+              : `直近30回の当選サム移動平均（${stats.recentMeanSum}）・ボーナス連動・同末尾バランスをリアルタイム補正して導出した最適バランス構成。`;
           }
         }
 
@@ -4059,6 +4370,7 @@
         const oddCount = numbers.filter(n => n % 2 === 1).length;
         const evenCount = numbers.length - oddCount;
         const consecCount = countConsecutivePairs(numbers, cfg.sorted);
+        const lastDigitPairs = countMatchingLastDigits(numbers);
 
         return {
           rank: model.rank,
@@ -4069,7 +4381,9 @@
           rationale,
           sumVal,
           oddEvenStr: `奇${oddCount}:偶${evenCount}`,
-          consecStr: `連番${consecCount}組`,
+          consecStr: (type === 'loto6' || type === 'loto7' || type === 'miniloto')
+            ? `連番${consecCount}組・同末尾${lastDigitPairs}`
+            : `連番${consecCount}組`,
           learnedCount: stats.totalCount
         };
       });
@@ -4078,7 +4392,7 @@
       if (type === 'loto6' || type === 'loto7' || type === 'miniloto' || type === 'bingo5') {
         const ensSeed = isCustom
           ? `ensemble_custom_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
-          : `ensemble_official_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
+          : `ensemble_official_v3_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
         const ensRng = mulberry32(stringToSeed(ensSeed));
 
         if (type === 'bingo5') {
@@ -4139,7 +4453,8 @@
             const pBonus = idx === 0 ? 1.35 : (idx === 1 ? 1.18 : 1.08);
             r.numbers.forEach(num => {
               voteCountMap.set(num, (voteCountMap.get(num) || 0) + 1);
-              modelPriorityBonus.set(num, (modelPriorityBonus.get(num) || 0) + pBonus);
+              const coBonus = (hasCarryover && num >= 32) ? 1.15 : 1.0;
+              modelPriorityBonus.set(num, (modelPriorityBonus.get(num) || 0) + pBonus * coBonus);
             });
           });
 
@@ -4163,10 +4478,10 @@
 
           let bestEnsSet = null;
           let bestEnsPenalty = Infinity;
-          const targetSum = stats.dynamicMeanSum;
+          const targetSum = hasCarryover ? stats.dynamicMeanSum + 5 : stats.dynamicMeanSum;
           const idealOdds = Math.round(cfg.pick / 2);
 
-          for (let attempt = 0; attempt < 90; attempt++) {
+          for (let attempt = 0; attempt < 95; attempt++) {
             const chosen = new Set(lockedCore);
             const tempPool = [...poolItems];
 
@@ -4181,13 +4496,16 @@
             const sum = arr.reduce((a, b) => a + b, 0);
             const odds = arr.filter(x => x % 2 === 1).length;
             const consec = countConsecutivePairs(arr, true);
+            const lastDigitPairs = countMatchingLastDigits(arr);
 
+            const extremeSumPenalty = (sum < cfg.sumHardBounds[0] || sum > cfg.sumHardBounds[1]) ? 22.0 : 0;
             const sumPenalty = Math.abs(sum - targetSum) / Math.max(8, targetSum * 0.16);
             const oddPenalty = Math.abs(odds - idealOdds) * 0.85;
             const targetConsec = (type === 'loto7') ? 2 : 1;
             const consecPenalty = Math.abs(consec - targetConsec) * 0.9;
+            const lastDigitPenalty = lastDigitPairs === 0 ? 0.8 : 0;
 
-            const totalPenalty = sumPenalty + oddPenalty + consecPenalty;
+            const totalPenalty = extremeSumPenalty + sumPenalty + oddPenalty + consecPenalty + lastDigitPenalty;
             if (totalPenalty < bestEnsPenalty) {
               bestEnsPenalty = totalPenalty;
               bestEnsSet = arr;
@@ -4199,6 +4517,7 @@
           const oddCount = finalEnsArr.filter(n => n % 2 === 1).length;
           const evenCount = finalEnsArr.length - oddCount;
           const consecCount = countConsecutivePairs(finalEnsArr, true);
+          const lastDigitPairs = countMatchingLastDigits(finalEnsArr);
           const consensusUsedCount = finalEnsArr.filter(n => (voteCountMap.get(n) || 0) >= 2).length;
 
           baseRecs.push({
@@ -4207,10 +4526,10 @@
             numbers: finalEnsArr,
             isMiniSpecial: false,
             isEnsemble: true,
-            rationale: `第1〜第3推奨の重複一致（コンセンサス数字${consensusUsedCount}個）を最優先軸に据え、縦割れ（買い目割れ）防止とサム中央値（${targetSum}）を両立させた統合厳選口。`,
+            rationale: `第1〜第3推奨の重複一致（コンセンサス数字${consensusUsedCount}個）を最優先軸に据え、縦割れ防止・同末尾バランス・サム中央値（${targetSum}）を両立させた統合厳選口。`,
             sumVal,
             oddEvenStr: `奇${oddCount}:偶${evenCount}`,
-            consecStr: `連番${consecCount}組`,
+            consecStr: `連番${consecCount}組・同末尾${lastDigitPairs}`,
             learnedCount: stats.totalCount
           });
         }
@@ -4220,6 +4539,32 @@
     }
 
     /* ================= RENDERING ================= */
+    function buildDecadeDistributionHtml(type, numbers) {
+      if (type !== 'loto6' && type !== 'loto7' && type !== 'miniloto') return '';
+      const buckets = [
+        { label: '0番台(1-9)', count: 0 },
+        { label: '10番台', count: 0 },
+        { label: '20番台', count: 0 },
+        { label: '30番台', count: 0 },
+        { label: '40番台', count: 0 }
+      ];
+      numbers.forEach(n => {
+        if (typeof n !== 'number') return;
+        const idx = Math.min(4, Math.floor(n / 10));
+        buckets[idx].count++;
+      });
+      const chips = buckets
+        .filter(b => b.count > 0)
+        .map(b => `<span class="decade-chip">${b.label}:${b.count}</span>`)
+        .join('');
+      return `
+        <div class="decade-guide-bar">
+          <span>📝マークシート分布：</span>
+          ${chips}
+        </div>
+      `;
+    }
+
     function renderAll() {
       const type = APP_STATE.currentType;
       const targetRound = APP_STATE.targetRounds[type];
@@ -4361,6 +4706,7 @@
 
       const cardsHtml = recs.map((rec, idx) => {
         let numbersHtml = '';
+        let decadeHtml = '';
 
         if (type === 'bingo5') {
           const n = rec.numbers;
@@ -4421,6 +4767,7 @@
           }).join('');
 
           numbersHtml = `<div class="coins-row">${coins}</div>`;
+          decadeHtml = buildDecadeDistributionHtml(type, rec.numbers);
         }
 
         const modeBadge = APP_STATE.isCustomMode
@@ -4461,6 +4808,21 @@
           `;
         }
 
+        const repeatSelectHtml = `
+          <select class="bet-type-select" id="repeatSelect_${idx}" aria-label="継続購入回数" title="継続購入回数">
+            <option value="1" selected>1回</option>
+            <option value="2">連続2回</option>
+            <option value="3">連続3回</option>
+            <option value="4">連続4回</option>
+            <option value="5">連続5回</option>
+            <option value="6">連続6回</option>
+            <option value="7">連続7回</option>
+            <option value="8">連続8回</option>
+            <option value="9">連続9回</option>
+            <option value="10">連続10回</option>
+          </select>
+        `;
+
         const sumLabel = rec.isMiniSpecial ? `下2桁計: ${rec.sumVal}` : `サム値: ${rec.sumVal}`;
         const cardCls = rec.isEnsemble ? 'prediction-card ensemble-card' : 'prediction-card';
         const badgeCls = rec.isEnsemble ? 'rank-badge ensemble-badge' : 'rank-badge';
@@ -4475,6 +4837,7 @@
               ${modeBadge}
             </div>
             ${numbersHtml}
+            ${decadeHtml}
             <div class="rationale-box">${rec.rationale}</div>
             <div class="card-footer-row">
               <div class="stat-chips">
@@ -4484,7 +4847,8 @@
               </div>
               <div class="save-action-group">
                 ${betTypeSelectHtml}
-                <button type="button" class="save-ticket-btn" data-save-idx="${idx}">＋ 購入台帳に記録</button>
+                ${repeatSelectHtml}
+                <button type="button" class="save-ticket-btn" data-save-idx="${idx}">＋ 台帳記録</button>
               </div>
             </div>
           </article>
@@ -4494,6 +4858,18 @@
       const countLabel = recs.length;
       const bulkSaveHtml = `
         <div class="bulk-save-wrap">
+          <select class="bulk-repeat-select" id="bulkRepeatSelect" aria-label="一括継続回数">
+            <option value="1" selected>1回分</option>
+            <option value="2">連続2回分</option>
+            <option value="3">連続3回分</option>
+            <option value="4">連続4回分</option>
+            <option value="5">連続5回分</option>
+            <option value="6">連続6回分</option>
+            <option value="7">連続7回分</option>
+            <option value="8">連続8回分</option>
+            <option value="9">連続9回分</option>
+            <option value="10">連続10回分</option>
+          </select>
           <button type="button" class="bulk-save-btn" id="bulkSaveAllBtn">📋 推奨${countLabel}口をまとめて購入台帳に記録</button>
         </div>
       `;
@@ -4505,8 +4881,10 @@
           SOUND_FX.play('coin');
           const i = Number(btn.dataset.saveIdx);
           const selEl = document.getElementById(`betSelect_${i}`);
+          const repEl = document.getElementById(`repeatSelect_${i}`);
           const betType = selEl ? selEl.value : null;
-          saveTicketToLedger(recs[i], betType, false);
+          const repeatCount = repEl ? Math.max(1, Math.min(10, Number(repEl.value))) : 1;
+          saveTicketToLedger(recs[i], betType, false, repeatCount);
         });
       });
 
@@ -4514,13 +4892,17 @@
       if (bulkBtn) {
         bulkBtn.addEventListener('click', () => {
           SOUND_FX.play('coin');
+          const bulkRepEl = document.getElementById('bulkRepeatSelect');
+          const repeatCount = bulkRepEl ? Math.max(1, Math.min(10, Number(bulkRepEl.value))) : 1;
+          const batchSeriesId = `bulk_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
           for (let i = recs.length - 1; i >= 0; i--) {
             const selEl = document.getElementById(`betSelect_${i}`);
             const betType = selEl ? selEl.value : null;
-            saveTicketToLedger(recs[i], betType, true);
+            saveTicketToLedger(recs[i], betType, true, repeatCount, batchSeriesId);
           }
           const cfg = LOTTERY_CONFIG[type];
-          showToast(`📒 ${cfg.name} 第${APP_STATE.selectedRound}回の推奨${countLabel}口をまとめて購入台帳に記録しました！`);
+          const repLabel = repeatCount > 1 ? `×連続${repeatCount}回分` : '';
+          showToast(`📒 ${cfg.name} 第${APP_STATE.selectedRound}回の推奨${countLabel}口${repLabel}を購入台帳に記録しました！`);
         });
       }
     }
@@ -4897,26 +5279,40 @@
       document.getElementById('historyModal').classList.add('open');
     }
 
-    /* ================= TICKET LEDGER (SUMMARY + FILTER + MANUAL ENTRY + BACKUP) ================= */
-    function saveTicketToLedger(rec, betType, silent = false) {
+    /* ================= TICKET LEDGER (SUMMARY + ROI + FILTER + MANUAL ENTRY + SERIES ACCORDION) ================= */
+    function saveTicketToLedger(rec, betType, silent = false, repeatCount = 1, overrideSeriesId = null) {
       const type = APP_STATE.currentType;
       const cfg = LOTTERY_CONFIG[type];
-      const ticket = {
-        id: Date.now() + '_' + Math.floor(Math.random() * 100000),
-        type,
-        typeName: cfg.name,
-        round: APP_STATE.selectedRound,
-        rank: rec.rank,
-        betType: betType || null,
-        numbers: [...rec.numbers],
-        savedAt: formatDateWithWeekday(new Date())
-      };
-      APP_STATE.tickets.unshift(ticket);
+      const baseRound = APP_STATE.selectedRound;
+      const savedDateStr = formatDateWithWeekday(new Date());
+      const reps = Math.max(1, Math.min(10, Number(repeatCount) || 1));
+      const seriesId = overrideSeriesId || (reps > 1 ? `series_${Date.now()}_${Math.floor(Math.random() * 10000)}` : null);
+
+      for (let offset = reps - 1; offset >= 0; offset--) {
+        const targetR = baseRound + offset;
+        const ticket = {
+          id: Date.now() + '_' + offset + '_' + Math.floor(Math.random() * 100000),
+          seriesId,
+          type,
+          typeName: cfg.name,
+          round: targetR,
+          rank: reps > 1 ? `${rec.rank}（継続${offset + 1}/${reps}）` : rec.rank,
+          betType: betType || null,
+          numbers: [...rec.numbers],
+          savedAt: savedDateStr
+        };
+        APP_STATE.tickets.unshift(ticket);
+      }
+
       persistTickets();
       updateLedgerBadge();
       if (!silent) {
-        const betLabel = ticket.betType ? `【${ticket.betType}】` : '';
-        showToast(`📒 ${cfg.name} 第${ticket.round}回（${rec.rank}）${betLabel}を購入台帳に記録しました`);
+        const betLabel = betType ? `【${betType}】` : '';
+        if (reps > 1) {
+          showToast(`📒 ${cfg.name} 第${baseRound}回〜第${baseRound + reps - 1}回（${rec.rank}・連続${reps}回）${betLabel}を台帳に記録しました`);
+        } else {
+          showToast(`📒 ${cfg.name} 第${baseRound}回（${rec.rank}）${betLabel}を購入台帳に記録しました`);
+        }
       }
     }
 
@@ -5000,7 +5396,7 @@
       const history = APP_STATE.historyData[ticket.type] || [];
       const official = history.find(d => d.round === ticket.round);
       if (!official) {
-        return { status: 'pending', label: '抽選待ち（未確定）', official: null, prizeTitle: '', prizeAmount: '', prizeNote: '' };
+        return { status: 'pending', label: '抽選待ち（未確定）', official: null, prizeTitle: '', prizeAmount: '', prizeYen: 0, prizeNote: '' };
       }
 
       const type = ticket.type;
@@ -5016,10 +5412,11 @@
               official,
               prizeTitle: 'ナンバーズ3 ミニ当選',
               prizeAmount: '約 9,000円（理論値）',
+              prizeYen: 9000,
               prizeNote: '※1口200円あたりの理論値です。実際の配当金は販売実績・当選口数により変動します。'
             };
           }
-          return { status: 'lose', label: '落選（下2桁不一致）', official };
+          return { status: 'lose', label: '落選（下2桁不一致）', official, prizeYen: 0 };
         }
 
         let straightHits = 0;
@@ -5034,41 +5431,43 @@
         const bt = ticket.betType;
         const isN4 = type === 'numbers4';
 
-        const makeNWin = (title, amount) => ({
+        const makeNWin = (title, amount, yen) => ({
           status: 'win',
           label: `🎉 ${title}！`,
           official,
           prizeTitle: `${isN4 ? 'ナンバーズ4' : 'ナンバーズ3'} ${title}`,
           prizeAmount: amount,
+          prizeYen: yen,
           prizeNote: '※1口200円あたりの理論値です。ダブル・トリプル数字や当選口数により実際の配当は変動します。'
         });
 
         if (bt === 'ストレート') {
-          if (isStraight) return makeNWin('ストレート当選', isN4 ? '約 900,000円（理論値）' : '約 90,000円（理論値）');
-          if (isBox) return { status: 'lose', label: '惜敗（ボックス一致／ストレート購入）', official };
-          if (isMini) return { status: 'lose', label: '惜敗（下2桁一致／ストレート購入）', official };
-          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（0桁一致）', official };
+          if (isStraight) return makeNWin('ストレート当選', isN4 ? '約 900,000円（理論値）' : '約 90,000円（理論値）', isN4 ? 900000 : 90000);
+          if (isBox) return { status: 'lose', label: '惜敗（ボックス一致／ストレート購入）', official, prizeYen: 0 };
+          if (isMini) return { status: 'lose', label: '惜敗（下2桁一致／ストレート購入）', official, prizeYen: 0 };
+          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（0桁一致）', official, prizeYen: 0 };
         }
 
         if (bt === 'ボックス') {
-          if (isStraight) return makeNWin('ボックス当選（完全一致）', isN4 ? '約 37,500円〜（理論値）' : '約 15,000円〜（理論値）');
-          if (isBox) return makeNWin('ボックス当選', isN4 ? '約 37,500円〜（理論値）' : '約 15,000円〜（理論値）');
-          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（不一致）', official };
+          if (isStraight) return makeNWin('ボックス当選（完全一致）', isN4 ? '約 37,500円〜（理論値）' : '約 15,000円〜（理論値）', isN4 ? 37500 : 15000);
+          if (isBox) return makeNWin('ボックス当選', isN4 ? '約 37,500円〜（理論値）' : '約 15,000円〜（理論値）', isN4 ? 37500 : 15000);
+          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（不一致）', official, prizeYen: 0 };
         }
 
         if (bt === 'セット') {
-          if (isStraight) return makeNWin('セット（ストレート）当選', isN4 ? '約 468,700円（理論値）' : '約 52,500円（理論値）');
-          if (isBox) return makeNWin('セット（ボックス）当選', isN4 ? '約 18,700円〜（理論値）' : '約 7,500円〜（理論値）');
-          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（不一致）', official };
+          if (isStraight) return makeNWin('セット（ストレート）当選', isN4 ? '約 468,700円（理論値）' : '約 52,500円（理論値）', isN4 ? 468700 : 52500);
+          if (isBox) return makeNWin('セット（ボックス）当選', isN4 ? '約 18,700円〜（理論値）' : '約 7,500円〜（理論値）', isN4 ? 18700 : 7500);
+          return { status: 'lose', label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（不一致）', official, prizeYen: 0 };
         }
 
-        if (isStraight) return makeNWin('ストレート当選', isN4 ? '約 900,000円（理論値）' : '約 90,000円（理論値）');
-        if (isBox) return makeNWin('ボックス当選', isN4 ? '約 37,500円〜（理論値）' : '約 15,000円〜（理論値）');
-        if (isMini) return makeNWin('ミニ当選（下2桁）', '約 9,000円（理論値）');
+        if (isStraight) return makeNWin('ストレート当選', isN4 ? '約 900,000円（理論値）' : '約 90,000円（理論値）', isN4 ? 900000 : 90000);
+        if (isBox) return makeNWin('ボックス当選', isN4 ? '約 37,500円〜（理論値）' : '約 15,000円〜（理論値）', isN4 ? 37500 : 15000);
+        if (isMini) return makeNWin('ミニ当選（下2桁）', '約 9,000円（理論値）', 9000);
         return {
           status: 'lose',
           label: straightHits > 0 ? `落選（${straightHits}桁位置一致）` : '落選（0桁一致）',
-          official
+          official,
+          prizeYen: 0
         };
       }
 
@@ -5090,28 +5489,30 @@
         });
         if (bingoLines > 0) {
           const bingoPrizeMap = {
-            8: { tier: '1等（8ライン全成立）', amount: '約 5,550,000円（理論値・最高3,000万円）' },
-            6: { tier: '2等（6ライン成立）', amount: '約 300,000円（理論値）' },
-            5: { tier: '3等（5ライン成立）', amount: '約 45,000円（理論値）' },
-            4: { tier: '4等（4ライン成立）', amount: '約 18,200円（理論値）' },
-            3: { tier: '5等（3ライン成立）', amount: '約 2,500円（理論値）' },
-            2: { tier: '6等（2ライン成立）', amount: '約 700円（理論値）' },
-            1: { tier: '7等（1ライン成立）', amount: '200円（固定配当）' }
+            8: { tier: '1等（8ライン全成立）', amount: '約 5,550,000円（理論値・最高3,000万円）', yen: 5550000 },
+            6: { tier: '2等（6ライン成立）', amount: '約 300,000円（理論値）', yen: 300000 },
+            5: { tier: '3等（5ライン成立）', amount: '約 45,000円（理論値）', yen: 45000 },
+            4: { tier: '4等（4ライン成立）', amount: '約 18,200円（理論値）', yen: 18200 },
+            3: { tier: '5等（3ライン成立）', amount: '約 2,500円（理論値）', yen: 2500 },
+            2: { tier: '6等（2ライン成立）', amount: '約 700円（理論値）', yen: 700 },
+            1: { tier: '7等（1ライン成立）', amount: '200円（固定配当）', yen: 200 }
           };
-          const info = bingoPrizeMap[bingoLines] || { tier: `${bingoLines}ライン成立`, amount: '約 200円〜（理論値）' };
+          const info = bingoPrizeMap[bingoLines] || { tier: `${bingoLines}ライン成立`, amount: '約 200円〜（理論値）', yen: 200 };
           return {
             status: 'win',
             label: `🎉 ${bingoLines}ライン ビンゴ当選！（${slotHits}マス一致）`,
             official,
             prizeTitle: `ビンゴ5 ${info.tier}`,
             prizeAmount: info.amount,
+            prizeYen: info.yen,
             prizeNote: '※1口200円あたりの理論値です。7等は原則200円、1〜6等は発売額と当選口数により変動します。'
           };
         }
         return {
           status: 'lose',
           label: `落選（${slotHits}マス一致 / 0ライン）`,
-          official
+          official,
+          prizeYen: 0
         };
       }
 
@@ -5121,6 +5522,7 @@
       let tierText = '';
       let prizeTitle = '';
       let prizeAmount = '';
+      let prizeYen = 0;
       let prizeNote = '';
 
       if (type === 'loto6') {
@@ -5129,22 +5531,27 @@
           tierText = '🎉 1等当選！';
           prizeTitle = 'ロト6 1等（本数字6個一致）';
           prizeAmount = '約 2億円（理論値・CO時最高6億円）';
+          prizeYen = 200000000;
         } else if (mainHits === 5 && bonusHits >= 1) {
           tierText = '🎉 2等当選！';
           prizeTitle = 'ロト6 2等（本数字5個＋ボーナス1個）';
           prizeAmount = '約 1,000万円（理論値）';
+          prizeYen = 10000000;
         } else if (mainHits === 5) {
           tierText = '🎉 3等当選！';
           prizeTitle = 'ロト6 3等（本数字5個一致）';
           prizeAmount = '約 300,000円（理論値）';
+          prizeYen = 300000;
         } else if (mainHits === 4) {
           tierText = '🎉 4等当選！';
           prizeTitle = 'ロト6 4等（本数字4個一致）';
           prizeAmount = '約 6,800円（理論値）';
+          prizeYen = 6800;
         } else if (mainHits === 3) {
           tierText = '🎉 5等当選！';
           prizeTitle = 'ロト6 5等（本数字3個一致）';
           prizeAmount = '1,000円（原則固定）';
+          prizeYen = 1000;
         }
       } else if (type === 'loto7') {
         prizeNote = '※1口300円あたりの理論値です。実際の当せん金は発売額と当せん口数により毎回変動します。';
@@ -5152,26 +5559,32 @@
           tierText = '🎉 1等当選！';
           prizeTitle = 'ロト7 1等（本数字7個一致）';
           prizeAmount = '約 6億円（理論値・CO時最高10億円）';
+          prizeYen = 600000000;
         } else if (mainHits === 6 && bonusHits >= 1) {
           tierText = '🎉 2等当選！';
           prizeTitle = 'ロト7 2等（本数字6個＋ボーナス1個）';
           prizeAmount = '約 730万円（理論値）';
+          prizeYen = 7300000;
         } else if (mainHits === 6) {
           tierText = '🎉 3等当選！';
           prizeTitle = 'ロト7 3等（本数字6個一致）';
           prizeAmount = '約 73万円（理論値）';
+          prizeYen = 730000;
         } else if (mainHits === 5) {
           tierText = '🎉 4等当選！';
           prizeTitle = 'ロト7 4等（本数字5個一致）';
           prizeAmount = '約 9,100円（理論値）';
+          prizeYen = 9100;
         } else if (mainHits === 4) {
           tierText = '🎉 5等当選！';
           prizeTitle = 'ロト7 5等（本数字4個一致）';
           prizeAmount = '約 1,400円（理論値）';
+          prizeYen = 1400;
         } else if (mainHits === 3 && bonusHits >= 1) {
           tierText = '🎉 6等当選！';
           prizeTitle = 'ロト7 6等（本数字3個＋ボーナス1個）';
           prizeAmount = '約 1,000円（理論値）';
+          prizeYen = 1000;
         }
       } else if (type === 'miniloto') {
         prizeNote = '※1口200円あたりの理論値です。4等は原則1,000円、1〜3等は発売額と当せん口数により変動します。';
@@ -5179,18 +5592,22 @@
           tierText = '🎉 1等当選！';
           prizeTitle = 'ミニロト 1等（本数字5個一致）';
           prizeAmount = '約 1,000万円（理論値）';
+          prizeYen = 10000000;
         } else if (mainHits === 4 && bonusHits >= 1) {
           tierText = '🎉 2等当選！';
           prizeTitle = 'ミニロト 2等（本数字4個＋ボーナス1個）';
           prizeAmount = '約 150,000円（理論値）';
+          prizeYen = 150000;
         } else if (mainHits === 4) {
           tierText = '🎉 3等当選！';
           prizeTitle = 'ミニロト 3等（本数字4個一致）';
           prizeAmount = '約 10,000円（理論値）';
+          prizeYen = 10000;
         } else if (mainHits === 3) {
           tierText = '🎉 4等当選！';
           prizeTitle = 'ミニロト 4等（本数字3個一致）';
           prizeAmount = '約 1,000円（原則固定）';
+          prizeYen = 1000;
         }
       }
 
@@ -5201,14 +5618,136 @@
           official,
           prizeTitle,
           prizeAmount,
+          prizeYen,
           prizeNote
         };
       }
       return {
         status: 'lose',
         label: `落選（本数字${mainHits}個${bonusHits ? `・B${bonusHits}個` : ''}一致）`,
-        official
+        official,
+        prizeYen: 0
       };
+    }
+
+    function renderSingleTicketCardHtml(ticket) {
+      const evalRes = evaluateTicketMatch(ticket);
+      const off = evalRes.official;
+      const type = ticket.type;
+
+      let userVisualHtml = '';
+      let officialRefHtml = '';
+
+      if (type === 'bingo5') {
+        const n = ticket.numbers;
+        const cells = [
+          { v: n[0], slot: 0 }, { v: n[1], slot: 1 }, { v: n[2], slot: 2 },
+          { v: n[3], slot: 3 }, { v: 'FREE', slot: -1 }, { v: n[4], slot: 4 },
+          { v: n[5], slot: 5 }, { v: n[6], slot: 6 }, { v: n[7], slot: 7 }
+        ];
+        userVisualHtml = `
+          <div style="margin:6px 0;">
+            <div class="bingo-mini-3x3">
+              ${cells.map(c => {
+                if (c.v === 'FREE') return `<div class="bingo-mini-cell free">FREE</div>`;
+                const isHit = off && off.main[c.slot] === c.v;
+                return `<div class="bingo-mini-cell ${isHit ? 'hit-cell' : ''}">${String(c.v).padStart(2, '0')}</div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        if (off) {
+          const on = off.main;
+          const oCells = [on[0], on[1], on[2], on[3], 'FREE', on[4], on[5], on[6], on[7]];
+          officialRefHtml = `
+            <div class="ledger-official-ref">
+              <div style="margin-bottom:4px; font-weight:700;">公式当選（📅 ${off.date}）：</div>
+              <div class="bingo-mini-3x3">
+                ${oCells.map(v => v === 'FREE'
+                  ? `<div class="bingo-mini-cell free">FREE</div>`
+                  : `<div class="bingo-mini-cell">${String(v).padStart(2, '0')}</div>`
+                ).join('')}
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        const coinsHtml = ticket.numbers.map((num, idx) => {
+          if (num === null) {
+            return `<span class="ledger-coin is-wildcard">*</span>`;
+          }
+          const disp = (type === 'numbers3' || type === 'numbers4') ? String(num) : String(num).padStart(2, '0');
+          let isMainHit = false;
+          let isBonusHit = false;
+          if (off) {
+            if (type === 'numbers3' || type === 'numbers4') {
+              if (ticket.betType === 'ボックス' || ticket.betType === 'セット') {
+                isMainHit = off.main.includes(num);
+              } else if (ticket.betType === 'ミニ' && type === 'numbers3') {
+                isMainHit = (idx === 1 || idx === 2) && off.main[idx] === num;
+              } else {
+                isMainHit = off.main[idx] === num;
+              }
+            } else {
+              isMainHit = off.main.includes(num);
+              if (!isMainHit && off.bonus && off.bonus.includes(num)) {
+                isBonusHit = true;
+              }
+            }
+          }
+          const cls = ['ledger-coin', isMainHit ? 'hit-main' : '', isBonusHit ? 'hit-bonus' : ''].filter(Boolean).join(' ');
+          return `<span class="${cls}">${disp}</span>`;
+        }).join('');
+
+        userVisualHtml = `<div class="ledger-coins-row">${coinsHtml}</div>`;
+
+        if (off) {
+          const offMainStr = (type === 'numbers3' || type === 'numbers4')
+            ? off.main.join(' - ')
+            : off.main.map(v => String(v).padStart(2, '0')).join(' - ');
+          const offBonusStr = (off.bonus && off.bonus.length > 0)
+            ? `　B: (${off.bonus.map(b => String(b).padStart(2, '0')).join(', ')})`
+            : '';
+          officialRefHtml = `
+            <div class="ledger-official-ref">
+              <strong>公式当選（📅 ${off.date}）：</strong>${offMainStr}${offBonusStr}
+            </div>
+          `;
+        }
+      }
+
+      const betTagHtml = ticket.betType
+        ? `<span class="bet-mode-tag">${ticket.betType}</span>`
+        : '';
+
+      const statusBadgeHtml = evalRes.status === 'win'
+        ? `<button type="button" class="ticket-status-badge win" data-prize-toggle="${ticket.id}" title="タップして当選金額目安を表示">${evalRes.label} 💰</button>`
+        : `<span class="ticket-status-badge ${evalRes.status}">${evalRes.label}</span>`;
+
+      const prizeDrawerHtml = evalRes.status === 'win'
+        ? `
+          <div class="prize-detail-drawer" id="prizeDrawer_${ticket.id}">
+            <div class="prize-amount-main">🏆 ${evalRes.prizeTitle}：${evalRes.prizeAmount}</div>
+            <div class="prize-amount-note">${evalRes.prizeNote}</div>
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="ticket-item">
+          <div class="ticket-top">
+            <span class="ticket-title">${ticket.typeName} 第${ticket.round}回（${ticket.rank}）${betTagHtml}</span>
+            ${statusBadgeHtml}
+          </div>
+          ${prizeDrawerHtml}
+          ${userVisualHtml}
+          ${officialRefHtml}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+            <span style="font-size:10.5px; color:var(--ink-muted);">記録日: ${ticket.savedAt}</span>
+            <button type="button" class="ticket-del-btn" data-del-id="${ticket.id}">削除</button>
+          </div>
+        </div>
+      `;
     }
 
     function openLedgerModal(playCelebration = false) {
@@ -5216,16 +5755,24 @@
 
       let winCount = 0;
       let judgedCount = 0;
+      let totalInvested = 0;
+      let totalPrizeYen = 0;
+
       APP_STATE.tickets.forEach(t => {
+        const price = LOTTERY_CONFIG[t.type]?.ticketPrice || 200;
         const res = evaluateTicketMatch(t);
         if (res.status === 'win') {
           winCount++;
           judgedCount++;
+          totalInvested += price;
+          totalPrizeYen += (res.prizeYen || 0);
         } else if (res.status === 'lose') {
           judgedCount++;
+          totalInvested += price;
         }
       });
       const winRateStr = judgedCount > 0 ? `${Math.round((winCount / judgedCount) * 100)}%` : '-';
+      const roiStr = totalInvested > 0 ? `${Math.round((totalPrizeYen / totalInvested) * 100)}%` : '-';
 
       const statsDashboardHtml = `
         <div class="ledger-stats-grid">
@@ -5240,6 +5787,18 @@
           <div class="ledger-stat-card">
             <div class="ledger-stat-val">${winRateStr}</div>
             <div class="ledger-stat-lbl">確定分当選率</div>
+          </div>
+          <div class="ledger-stat-card">
+            <div class="ledger-stat-val" style="color:#E8D7B7;">${formatYenCompact(totalInvested)}</div>
+            <div class="ledger-stat-lbl">確定分投資額</div>
+          </div>
+          <div class="ledger-stat-card">
+            <div class="ledger-stat-val" style="color:#4ADE80;">${formatYenCompact(totalPrizeYen)}</div>
+            <div class="ledger-stat-lbl">理論回収額</div>
+          </div>
+          <div class="ledger-stat-card">
+            <div class="ledger-stat-val" style="color:${totalPrizeYen >= totalInvested && totalInvested > 0 ? '#4ADE80' : '#E5B94C'};">${roiStr}</div>
+            <div class="ledger-stat-lbl">理論回収率</div>
           </div>
         </div>
       `;
@@ -5333,125 +5892,78 @@
 
       let ticketsListHtml = '';
       if (APP_STATE.tickets.length === 0) {
-        ticketsListHtml = `<div style="text-align:center; padding:20px 12px; color:var(--ink-muted); font-size:12.5px;">まだ購入台帳に記録された買い目はありません。<br>予測カードの「＋ 購入台帳に記録」または上の手入力から保存できます。</div>`;
+        ticketsListHtml = `<div style="text-align:center; padding:20px 12px; color:var(--ink-muted); font-size:12.5px;">まだ購入台帳に記録された買い目はありません。<br>予測カードの「＋ 台帳記録」または上の手入力から保存できます。</div>`;
       } else if (filteredTickets.length === 0) {
         ticketsListHtml = `<div style="text-align:center; padding:20px 12px; color:var(--ink-muted); font-size:12.5px;">選択中のフィルター条件に一致する記録はありません。</div>`;
       } else {
-        ticketsListHtml = filteredTickets.map(ticket => {
-          const evalRes = evaluateTicketMatch(ticket);
-          const off = evalRes.official;
-          const type = ticket.type;
+        // シリーズ別・回号別のスマートグループ化（2口以上まとまっている継続シリーズや同一回号一括記録を折りたたみカード化）
+        const groupedEntries = [];
+        const groupMap = new Map();
 
-          let userVisualHtml = '';
-          let officialRefHtml = '';
+        filteredTickets.forEach(ticket => {
+          const gKey = ticket.seriesId
+            ? `series_${ticket.seriesId}`
+            : `round_${ticket.type}_${ticket.round}_${ticket.savedAt}`;
 
-          if (type === 'bingo5') {
-            const n = ticket.numbers;
-            const cells = [
-              { v: n[0], slot: 0 }, { v: n[1], slot: 1 }, { v: n[2], slot: 2 },
-              { v: n[3], slot: 3 }, { v: 'FREE', slot: -1 }, { v: n[4], slot: 4 },
-              { v: n[5], slot: 5 }, { v: n[6], slot: 6 }, { v: n[7], slot: 7 }
-            ];
-            userVisualHtml = `
-              <div style="margin:6px 0;">
-                <div class="bingo-mini-3x3">
-                  ${cells.map(c => {
-                    if (c.v === 'FREE') return `<div class="bingo-mini-cell free">FREE</div>`;
-                    const isHit = off && off.main[c.slot] === c.v;
-                    return `<div class="bingo-mini-cell ${isHit ? 'hit-cell' : ''}">${String(c.v).padStart(2, '0')}</div>`;
-                  }).join('')}
-                </div>
-              </div>
-            `;
-            if (off) {
-              const on = off.main;
-              const oCells = [on[0], on[1], on[2], on[3], 'FREE', on[4], on[5], on[6], on[7]];
-              officialRefHtml = `
-                <div class="ledger-official-ref">
-                  <div style="margin-bottom:4px; font-weight:700;">公式当選（📅 ${off.date}）：</div>
-                  <div class="bingo-mini-3x3">
-                    ${oCells.map(v => v === 'FREE'
-                      ? `<div class="bingo-mini-cell free">FREE</div>`
-                      : `<div class="bingo-mini-cell">${String(v).padStart(2, '0')}</div>`
-                    ).join('')}
-                  </div>
-                </div>
-              `;
-            }
-          } else {
-            const coinsHtml = ticket.numbers.map((num, idx) => {
-              if (num === null) {
-                return `<span class="ledger-coin is-wildcard">*</span>`;
-              }
-              const disp = (type === 'numbers3' || type === 'numbers4') ? String(num) : String(num).padStart(2, '0');
-              let isMainHit = false;
-              let isBonusHit = false;
-              if (off) {
-                if (type === 'numbers3' || type === 'numbers4') {
-                  if (ticket.betType === 'ボックス' || ticket.betType === 'セット') {
-                    isMainHit = off.main.includes(num);
-                  } else if (ticket.betType === 'ミニ' && type === 'numbers3') {
-                    isMainHit = (idx === 1 || idx === 2) && off.main[idx] === num;
-                  } else {
-                    isMainHit = off.main[idx] === num;
-                  }
-                } else {
-                  isMainHit = off.main.includes(num);
-                  if (!isMainHit && off.bonus && off.bonus.includes(num)) {
-                    isBonusHit = true;
-                  }
-                }
-              }
-              const cls = ['ledger-coin', isMainHit ? 'hit-main' : '', isBonusHit ? 'hit-bonus' : ''].filter(Boolean).join(' ');
-              return `<span class="${cls}">${disp}</span>`;
-            }).join('');
+          if (!groupMap.has(gKey)) {
+            const grp = { key: gKey, tickets: [] };
+            groupMap.set(gKey, grp);
+            groupedEntries.push(grp);
+          }
+          groupMap.get(gKey).tickets.push(ticket);
+        });
 
-            userVisualHtml = `<div class="ledger-coins-row">${coinsHtml}</div>`;
-
-            if (off) {
-              const offMainStr = (type === 'numbers3' || type === 'numbers4')
-                ? off.main.join(' - ')
-                : off.main.map(v => String(v).padStart(2, '0')).join(' - ');
-              const offBonusStr = (off.bonus && off.bonus.length > 0)
-                ? `　B: (${off.bonus.map(b => String(b).padStart(2, '0')).join(', ')})`
-                : '';
-              officialRefHtml = `
-                <div class="ledger-official-ref">
-                  <strong>公式当選（📅 ${off.date}）：</strong>${offMainStr}${offBonusStr}
-                </div>
-              `;
-            }
+        ticketsListHtml = groupedEntries.map(grp => {
+          if (grp.tickets.length === 1) {
+            return renderSingleTicketCardHtml(grp.tickets[0]);
           }
 
-          const betTagHtml = ticket.betType
-            ? `<span class="bet-mode-tag">${ticket.betType}</span>`
-            : '';
+          const first = grp.tickets[0];
+          const rounds = grp.tickets.map(x => x.round);
+          const minR = Math.min(...rounds);
+          const maxR = Math.max(...rounds);
+          const roundRangeStr = (minR === maxR) ? `第${minR}回` : `第${minR}回〜第${maxR}回`;
 
-          const statusBadgeHtml = evalRes.status === 'win'
-            ? `<button type="button" class="ticket-status-badge win" data-prize-toggle="${ticket.id}" title="タップして当選金額目安を表示">${evalRes.label} 💰</button>`
-            : `<span class="ticket-status-badge ${evalRes.status}">${evalRes.label}</span>`;
+          let grpWins = 0;
+          let grpPending = 0;
+          grp.tickets.forEach(t => {
+            const st = evaluateTicketMatch(t).status;
+            if (st === 'win') grpWins++;
+            else if (st === 'pending') grpPending++;
+          });
 
-          const prizeDrawerHtml = evalRes.status === 'win'
-            ? `
-              <div class="prize-detail-drawer" id="prizeDrawer_${ticket.id}">
-                <div class="prize-amount-main">🏆 ${evalRes.prizeTitle}：${evalRes.prizeAmount}</div>
-                <div class="prize-amount-note">${evalRes.prizeNote}</div>
-              </div>
-            `
-            : '';
+          const isExpanded = !!APP_STATE.expandedSeriesKeys[grp.key];
+          const numPreview = first.numbers
+            .map(n => n === null ? '*' : ((first.type === 'numbers3' || first.type === 'numbers4') ? String(n) : String(n).padStart(2, '0')))
+            .join('-');
+          const isSameNumbers = grp.tickets.every(t => t.numbers.join(',') === first.numbers.join(','));
+          const subPreviewText = isSameNumbers
+            ? `買い目: [${numPreview}]`
+            : `推奨${grp.tickets.length}口セット（記録日: ${first.savedAt}）`;
+
+          const winBadge = grpWins > 0 ? `<span class="series-win-pill">🎉 当選${grpWins}口あり！</span>` : '';
+          const pendBadge = grpPending > 0 ? `<span class="series-pending-pill">⏳ 抽選待ち${grpPending}口</span>` : '';
+
+          const innerCardsHtml = grp.tickets.map(t => renderSingleTicketCardHtml(t)).join('');
 
           return `
-            <div class="ticket-item">
-              <div class="ticket-top">
-                <span class="ticket-title">${ticket.typeName} 第${ticket.round}回（${ticket.rank}）${betTagHtml}</span>
-                ${statusBadgeHtml}
+            <div class="series-group-card">
+              <div class="series-group-header" data-series-toggle="${grp.key}">
+                <div class="series-group-left">
+                  <div class="series-group-title">
+                    <span>${first.typeName} ${roundRangeStr}</span>
+                    <span class="series-count-pill">全${grp.tickets.length}口</span>
+                    ${winBadge}
+                  </div>
+                  <div class="series-group-sub">
+                    <span>${subPreviewText}</span>
+                    ${pendBadge}
+                  </div>
+                </div>
+                <span class="series-toggle-indicator">${isExpanded ? '▲ 閉じる' : '▼ 展開'}</span>
               </div>
-              ${prizeDrawerHtml}
-              ${userVisualHtml}
-              ${officialRefHtml}
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-                <span style="font-size:10.5px; color:var(--ink-muted);">記録日: ${ticket.savedAt}</span>
-                <button type="button" class="ticket-del-btn" data-del-id="${ticket.id}">削除</button>
+              <div class="series-group-body ${isExpanded ? 'open' : ''}">
+                ${innerCardsHtml}
               </div>
             </div>
           `;
@@ -5529,10 +6041,13 @@
             : null;
 
           const savedDateStr = formatDateWithWeekday(new Date());
+          const manualSeriesId = mRepeat > 1 ? `manual_${Date.now()}_${Math.floor(Math.random() * 10000)}` : null;
+
           for (let offset = mRepeat - 1; offset >= 0; offset--) {
             const targetR = mRound + offset;
             const ticket = {
               id: Date.now() + '_' + offset + '_' + Math.floor(Math.random() * 100000),
+              seriesId: manualSeriesId,
               type: mType,
               typeName: cfg.name,
               round: targetR,
@@ -5589,8 +6104,18 @@
         });
       }
 
+      body.querySelectorAll('[data-series-toggle]').forEach(header => {
+        header.addEventListener('click', () => {
+          SOUND_FX.play('step');
+          const key = header.dataset.seriesToggle;
+          APP_STATE.expandedSeriesKeys[key] = !APP_STATE.expandedSeriesKeys[key];
+          openLedgerModal(false);
+        });
+      });
+
       body.querySelectorAll('.ticket-del-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           SOUND_FX.play('clear');
           const id = btn.dataset.delId;
           APP_STATE.tickets = APP_STATE.tickets.filter(t => t.id !== id);
@@ -5601,7 +6126,8 @@
       });
 
       body.querySelectorAll('[data-prize-toggle]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
           const tid = btn.dataset.prizeToggle;
           const drawer = document.getElementById(`prizeDrawer_${tid}`);
           if (drawer) {
