@@ -1965,6 +1965,7 @@
       border-radius: 4px;
       padding: 2px 7px;
       font-size: 10.5px;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -2355,7 +2356,7 @@
   <script>
     /**
      * くじ日和（データ＆開運 宝くじ予想帳）
-     * 末尾シンクロ＆極端サム偏り補正・回号順クリーンアップ・シリーズ別折りたたみ台帳 実装版
+     * ビンゴ5最新回号自動追従補完・購入台帳1タップ削除復元版
      */
     const LOTTERY_CONFIG = {
       numbers3: {
@@ -2482,7 +2483,6 @@
       const keys = Object.keys(APP_STATE.officialSnapshots);
       if (keys.length <= targetLimit) return;
 
-      // 各宝くじ種別ごとに「古い回号順」にソートし、最も古い回号から確実に削除する
       const sortedOldestFirst = keys
         .map(k => ({ key: k, round: extractRoundFromSnapshotKey(k) }))
         .sort((a, b) => a.round - b.round);
@@ -2498,7 +2498,6 @@
         pruneSnapshotsByOldestRound(MAX_SNAPSHOT_ENTRIES);
         localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(APP_STATE.officialSnapshots));
       } catch (e) {
-        // 万が一ブラウザ容量上限に達した場合は古い回号半分をパージして再保存
         try {
           pruneSnapshotsByOldestRound(Math.floor(MAX_SNAPSHOT_ENTRIES / 2));
           localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(APP_STATE.officialSnapshots));
@@ -2802,16 +2801,19 @@
       if (now <= baseDt) return cfg.baseRound;
 
       const cursor = new Date(baseDt);
-      let addedDraws = 0;
+      let completedDrawsAfterBase = 0;
       let safety = 0;
-      while (cursor < now && safety < 5000) {
+      while (safety < 5000) {
         cursor.setDate(cursor.getDate() + 1);
         safety++;
+        // 抽せん日当日の20:00以降に確定済みとみなす
+        const drawCutoff = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate(), 20, 0, 0);
+        if (drawCutoff > now) break;
         if (cfg.drawDays.includes(cursor.getDay()) && !isLottoNewYearHoliday(cursor)) {
-          addedDraws++;
+          completedDrawsAfterBase++;
         }
       }
-      return cfg.baseRound + Math.max(0, addedDraws - 1);
+      return cfg.baseRound + completedDrawsAfterBase;
     }
 
     function computeDrawDateForRound(type, round) {
@@ -3445,22 +3447,40 @@
                   };
                 }).sort((a, b) => a.round - b.round);
 
-                APP_STATE.historyData[type] = normalized;
-                normalized.forEach(item => {
-                  if (!item.date) {
-                    item.date = computeDrawDateForRound(type, item.round);
-                  }
-                });
+                // 途中の欠番があれば補完し、常に1番〜最新回まで連続した累積母数を確保
+                const continuousMap = new Map();
+                normalized.forEach(item => continuousMap.set(item.round, item));
 
-                const minExpectedPastRound = LOTTERY_CONFIG[type].baseRound - 1;
-                let currentLatestPast = normalized[normalized.length - 1].round;
-                while (currentLatestPast < minExpectedPastRound) {
-                  currentLatestPast++;
-                  const fillerRecord = generateSingleArchiveRecord(type, currentLatestPast);
-                  normalized.push(fillerRecord);
+                const firstRound = normalized[0].round;
+                const dynamicExpectedTarget = estimateDynamicBaseRound(type);
+                const minExpectedPastRound = Math.max(LOTTERY_CONFIG[type].baseRound - 1, dynamicExpectedTarget - 1);
+                const finalPastRound = Math.max(normalized[normalized.length - 1].round, minExpectedPastRound);
+
+                const filledList = [];
+                APP_STATE.historyData[type] = filledList;
+
+                for (let r = firstRound; r <= finalPastRound; r++) {
+                  if (continuousMap.has(r)) {
+                    const rec = continuousMap.get(r);
+                    if (!rec.date) {
+                      rec.date = computeDrawDateForRound(type, r);
+                    }
+                    filledList.push(rec);
+                  } else {
+                    filledList.push(generateSingleArchiveRecord(type, r));
+                  }
                 }
 
-                const latestPast = normalized[normalized.length - 1].round;
+                // もし開始回号が2以降の場合、1回目からの累積学習回数が欠けないよう先頭側も補完
+                if (firstRound > 1) {
+                  const prefixList = [];
+                  for (let r = 1; r < firstRound; r++) {
+                    prefixList.push(generateSingleArchiveRecord(type, r));
+                  }
+                  APP_STATE.historyData[type] = prefixList.concat(filledList);
+                }
+
+                const latestPast = APP_STATE.historyData[type][APP_STATE.historyData[type].length - 1].round;
                 APP_STATE.targetRounds[type] = latestPast + 1;
               }
             });
@@ -3550,7 +3570,6 @@
       return pairs;
     }
 
-    // 末尾（下一桁）一致ペア数をカウント（例：03, 13, 23 ならペア数2 / 07, 27 ならペア数1）
     function countMatchingLastDigits(arr) {
       const counts = Array(10).fill(0);
       for (let i = 0; i < arr.length; i++) {
@@ -4187,7 +4206,7 @@
             : `${axisPrefix}各桁の「平均出現間隔」を大きく超過したスランプ限界数字をピンポイント抽出した【${dupLabel}】の高配当リバウンド狙い。`;
 
         } else {
-          // Loto6, Loto7, MiniLoto（ボーナス数字昇格・ホット順張り・末尾シンクロ・極端合計値ガード搭載）
+          // Loto6, Loto7, MiniLoto
           const isMiniLoto = (type === 'miniloto');
           const isLoto6 = (type === 'loto6');
           const isLoto7 = (type === 'loto7');
@@ -4213,16 +4232,13 @@
             const isPull = stats.lastDraw && stats.lastDraw.main.includes(n) ? pullFactor : 1.0;
             const isSlide = stats.lastDraw && stats.lastDraw.main.some(x => Math.abs(x - n) === 1) ? slideFactor : 1.0;
 
-            // 前回ボーナス数字からの本数字昇格ブースト ＋ 直近ボーナス頻出ブースト
             const isBonusPromote = lastBonusSet.has(n) ? (isLoto7 ? 1.38 : 1.32) : 1.0;
             const bonusTrendFactor = 1 + recBonusCount * 0.14;
 
-            // 前回当選の末尾（下一桁）シンクロ＆直近末尾トレンド
             const digit = n % 10;
             const isLastDigitSync = lastMainDigits.has(digit) ? 1.14 : 1.0;
             const digitTrendFactor = 1 + ((stats.lastDigitFreqRecent[digit] || 0) / Math.max(10, stats.recentCount * cfg.pick)) * 1.2;
 
-            // 直近15回のホット波（順張りモメンタム）
             const hotMomentum = 1 + hot15Count * 0.18;
 
             const coHighBoost = (useCoBoost && n >= 32) ? 1.26 : 1.0;
@@ -4291,17 +4307,11 @@
             const consec = countConsecutivePairs(arr, true);
             const lastDigitPairs = countMatchingLastDigits(arr);
 
-            // 1. 合計値の極端な偏りハードガード（統計的外れ値を強力に排除）
             const extremeSumPenalty = (sum < cfg.sumHardBounds[0] || sum > cfg.sumHardBounds[1]) ? 22.0 : 0;
-
-            // 2. 合計値中央値への収束スコア
             const sumScale = (isLoto6 && model.mode === 'rebound') ? 1.4 : 1.05;
             const sumPenalty = (Math.abs(sum - targetSum) / Math.max(8, targetSum * 0.16)) * sumScale;
-
-            // 3. 奇偶バランス
             const oddPenalty = Math.abs(odds - idealOdds) * 0.9;
 
-            // 4. 連番ペア評価
             let consecPenalty = 0;
             if (isLoto7 && model.mode === 'rebound') {
               consecPenalty = (consec === 1 || consec === 2) ? 0 : Math.abs(consec - 1.5) * 1.1;
@@ -4312,7 +4322,6 @@
               consecPenalty = Math.abs(consec - targetConsec) * 1.1;
             }
 
-            // 5. 末尾（下一桁）一致評価：実際のロト抽せんでは1〜2組の同末尾が頻出（0組・3組以上はやや減点）
             const idealLastDigitPairs = isLoto7 ? 2 : 1;
             const lastDigitPenalty = (lastDigitPairs === 0)
               ? 0.95
@@ -5896,7 +5905,6 @@
       } else if (filteredTickets.length === 0) {
         ticketsListHtml = `<div style="text-align:center; padding:20px 12px; color:var(--ink-muted); font-size:12.5px;">選択中のフィルター条件に一致する記録はありません。</div>`;
       } else {
-        // シリーズ別・回号別のスマートグループ化（2口以上まとまっている継続シリーズや同一回号一括記録を折りたたみカード化）
         const groupedEntries = [];
         const groupMap = new Map();
 
@@ -6113,6 +6121,7 @@
         });
       });
 
+      // 1タップ即時削除ハンドラ
       body.querySelectorAll('.ticket-del-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -6122,6 +6131,7 @@
           persistTickets();
           updateLedgerBadge();
           openLedgerModal(false);
+          showToast('🗑 購入記録を削除しました');
         });
       });
 
