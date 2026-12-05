@@ -2181,7 +2181,7 @@
           <h1 class="brand-title">くじ日和</h1>
           <div class="sync-status" id="syncStatusText">
             <span class="sync-dot local" id="syncDot"></span>
-            <span id="syncLabel">直近データ統計エンジン準備中...</span>
+            <span id="syncLabel">最適統計エンジン準備中...</span>
           </div>
         </div>
       </div>
@@ -2345,8 +2345,8 @@
   <script>
     /**
      * くじ日和（データ＆開運 宝くじ予想帳）
-     * 全6種統計アルゴリズム最適化（順張りホット波＋ボーナス昇格＋末尾シンクロ＋極端サムガード＋風車盤裏数字）
-     * ＋ロト3種・ビンゴ5第4推奨（アンサンブル統合モデル）＋二段階安全ロック＋シリーズ別折りたたみ台帳＋天文ボイドタイム搭載版
+     * くじ種別ハイブリッド母数（ナンバーズ：直近550回スライド／ロト6・7・ミニロト・ビンゴ5：全期間100%累積学習）
+     * ＋順張りホット波＋ボーナス昇格＋末尾シンクロ＋極端サムガード＋風車盤裏数字＋第4推奨アンサンブル統合＋天文ボイドタイム搭載版
      */
     const LOTTERY_CONFIG = {
       numbers3: {
@@ -2439,7 +2439,17 @@
     const SESSION_STORAGE_KEY = 'kujibiyori_ui_state_v1';
     const OFFICIAL_SNAPSHOT_KEY = 'kujibiyori_official_snapshots_v1';
     const MAX_SNAPSHOT_ENTRIES = 1000;
-    const SLIDING_LEARNING_WINDOW = 550;
+    const NUMBERS_SLIDING_WINDOW = 550;
+
+    function isNumbersWindowType(type) {
+      return type === 'numbers3' || type === 'numbers4';
+    }
+
+    function formatLearningScopeText(type, count, suffix = '学習中') {
+      return isNumbersWindowType(type)
+        ? `直近${count}回${suffix}`
+        : `全${count}回累積${suffix}`;
+    }
 
     function loadOfficialSnapshots() {
       try {
@@ -2468,7 +2478,8 @@
     }
 
     function getOfficialSnapshotKey(type, round, isMiniSpecial) {
-      return `${type}_${isMiniSpecial ? 'mini' : 'std'}_r${round}_v3`;
+      const verTag = isNumbersWindowType(type) ? 'v3' : 'v4full';
+      return `${type}_${isMiniSpecial ? 'mini' : 'std'}_r${round}_${verTag}`;
     }
 
     function getSavedOfficialSnapshot(type, round, isMiniSpecial) {
@@ -3264,7 +3275,9 @@
       const cfg = LOTTERY_CONFIG[type];
       const dynamicTarget = estimateDynamicBaseRound(type);
       const list = [];
-      const count = Math.min(dynamicTarget - 1, SLIDING_LEARNING_WINDOW);
+      const count = isNumbersWindowType(type)
+        ? Math.min(dynamicTarget - 1, NUMBERS_SLIDING_WINDOW)
+        : (dynamicTarget - 1);
       const startRound = dynamicTarget - count;
       const baseAnchorDate = parseFlexibleDate(cfg.baseDate) || new Date(2026, 10, 25, 12, 0, 0);
 
@@ -3419,7 +3432,11 @@
                 const expectedLatestPast = estimateDynamicBaseRound(type) - 1;
                 const latestRemoteRound = rawItems[rawItems.length - 1].round;
                 const finalPastRound = Math.max(latestRemoteRound, expectedLatestPast);
-                const targetCumulativeCount = Math.min(finalPastRound, SLIDING_LEARNING_WINDOW);
+
+                // ナンバーズは直近550回スライド窓、ロト系・ビンゴ5は第1回〜最新回まで全データを100%累積学習
+                const targetCumulativeCount = isNumbersWindowType(type)
+                  ? Math.min(finalPastRound, NUMBERS_SLIDING_WINDOW)
+                  : finalPastRound;
                 const startCumulativeRound = Math.max(1, finalPastRound - targetCumulativeCount + 1);
 
                 const filledList = [];
@@ -3492,13 +3509,14 @@
     function updateSyncStatusUI() {
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncLabel');
-      const totalRecords = APP_STATE.historyData[APP_STATE.currentType]?.length || 0;
+      const type = APP_STATE.currentType;
+      const totalRecords = APP_STATE.historyData[type]?.length || 0;
       if (APP_STATE.isCloudSynced) {
         dot.classList.remove('local');
-        label.textContent = `クラウド自動同期済（直近${totalRecords}回学習中）`;
+        label.textContent = `クラウド自動同期済（${formatLearningScopeText(type, totalRecords, '学習中')}）`;
       } else {
         dot.classList.add('local');
-        label.textContent = `スタンドアロン稼働中（直近${totalRecords}回学習済）`;
+        label.textContent = `スタンドアロン稼働中（${formatLearningScopeText(type, totalRecords, '学習済')}）`;
       }
     }
 
@@ -3739,6 +3757,7 @@
       const isMiniSpecial = typeof forcedMiniFlag === 'boolean' ? forcedMiniFlag : (type === 'numbers3' && APP_STATE.n3MiniMode);
       const isNumbersGame = (type === 'numbers3' || type === 'numbers4') && !isMiniSpecial;
       const hasCarryover = resolveCarryoverForRound(type, round);
+      const scopePrefix = isNumbersWindowType(type) ? '直近' : '全';
 
       let models = [];
       if (isNumbersGame) {
@@ -3803,9 +3822,10 @@
 
       const baseRecs = models.map((model, mIdx) => {
         const useCoBoost = hasCarryover && model.mode === 'harmony';
+        const verTag = isNumbersWindowType(type) ? 'v3' : 'v4full';
         const seedStr = isCustom
-          ? `custom_v3_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_off${customOffset}_${JSON.stringify(cond)}`
-          : `official_v3_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_n${stats.totalCount}_co${useCoBoost ? 1 : 0}`;
+          ? `custom_${verTag}_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_off${customOffset}_${JSON.stringify(cond)}`
+          : `official_${verTag}_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_n${stats.totalCount}_co${useCoBoost ? 1 : 0}`;
         const rng = mulberry32(stringToSeed(seedStr));
 
         let numbers = [];
@@ -3880,9 +3900,9 @@
 
           const consecCount = countConsecutivePairs(numbers, false);
           rationale = model.mode === 'hybrid'
-            ? `直近${stats.totalCount}回の出現率乖離に、超短期15回ホット波・引っ張り・隣数字相関とサム中央値（${stats.dynamicMeanSum}）を融合した進化本命盤面。`
+            ? `${scopePrefix}${stats.totalCount}回の長期出現率乖離に、超短期15回ホット波・引っ張り・隣数字相関とサム中央値（${stats.dynamicMeanSum}）を融合した進化本命盤面。`
             : model.mode === 'rebound'
-            ? `直近${stats.totalCount}回の蓄積データから各枠の実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を優先抽出した反発狙い盤面。`
+            ? `${scopePrefix}${stats.totalCount}回の全蓄積データから各枠の実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を優先抽出した反発狙い盤面。`
             : `直近30回の当選サム移動平均（${stats.recentMeanSum}）と奇偶黄金比・隣接連番（${consecCount}組）の偏りをリアルタイム補正した最適バランス盤面。`;
 
         } else if (isMiniSpecial) {
@@ -4268,15 +4288,15 @@
 
           if (isMiniLoto) {
             rationale = model.mode === 'hybrid'
-              ? `【31数字高密度特化】直近15回ホット順張り＋ボーナス昇格ロジックに、前回引っ張り（${pullMatches}個${bonusNote}）・隣数字・連番（${consecCount}組）を融合した本命構成。`
+              ? `【31数字高密度特化】全${stats.totalCount}回の長期収束＋直近15回ホット順張り＋ボーナス昇格ロジックに、前回引っ張り（${pullMatches}個${bonusNote}）・連番（${consecCount}組）を融合した本命構成。`
               : model.mode === 'rebound'
-              ? `【周期リバウンド＆分散】直近${stats.totalCount}回の平均出現間隔超過数字を軸にしつつ、第1推奨と被りすぎないポートフォリオ分散で的中網羅率を高めた構成。`
+              ? `【周期リバウンド＆分散】全${stats.totalCount}回の平均出現間隔超過数字を軸にしつつ、第1推奨と被りすぎないポートフォリオ分散で的中網羅率を高めた構成。`
               : `【トレンド黄金比＆末尾シンクロ】直近30回の当選サム平均（${stats.recentMeanSum}）と奇偶・同末尾一致（${lastDigitPairsCount}組）を整え、31数字を広くカバーする構成。`;
           } else {
             rationale = model.mode === 'hybrid'
-              ? `【王道確率重視】直近${stats.totalCount}回の出現率乖離＋超短期15回ホット順張りに、引っ張り（${pullMatches}個${bonusNote}）・連番（${consecCount}組）を純粋融合した進化本命構成。`
+              ? `【王道確率重視】全${stats.totalCount}回の出現率乖離＋超短期15回ホット順張りに、引っ張り（${pullMatches}個${bonusNote}）・連番（${consecCount}組）を純粋融合した進化本命構成。`
               : model.mode === 'rebound'
-              ? `【王道確率重視】直近${stats.totalCount}回の蓄積履歴から実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を純粋抽出した反発狙い構成。`
+              ? `【王道確率重視】全${stats.totalCount}回の全蓄積履歴から実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を純粋抽出した反発狙い構成。`
               : useCoBoost
               ? `【1等独り占め戦略】キャリーオーバー発生中のため、誕生日数字(1〜31)を避け32以上の高数字帯を優遇し、同末尾（${lastDigitPairsCount}組）とサム偏りガードで配当期待値を最大化した構成。`
               : `直近30回の当選サム移動平均（${stats.recentMeanSum}）と奇偶黄金比・同末尾シンクロ（${lastDigitPairsCount}組）の偏りをリアルタイム補正して導出した最適バランス構成。`;
@@ -4305,8 +4325,8 @@
       /* ================= 第4推奨：アンサンブル統合モデル（ロト6・ロト7・ミニロト・ビンゴ5専用） ================= */
       if (type === 'loto6' || type === 'loto7' || type === 'miniloto' || type === 'bingo5') {
         const ensSeed = isCustom
-          ? `ensemble_custom_v3_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
-          : `ensemble_official_v3_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
+          ? `ensemble_custom_v4full_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
+          : `ensemble_official_v4full_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
         const ensRng = mulberry32(stringToSeed(ensSeed));
 
         if (type === 'bingo5') {
@@ -4695,13 +4715,14 @@
           numbersHtml = `<div class="coins-row">${coins}</div>${bandDistHtml}`;
         }
 
+        const learnTagStr = formatLearningScopeText(type, rec.learnedCount, '学習');
         const modeBadge = APP_STATE.isCustomMode
           ? `<span class="mode-pill custom">条件反映・再抽選</span>`
           : (!isTarget && rec.isLockedSnapshot
             ? `<span class="mode-pill locked">📌 予測記録固定</span>`
             : (rec.isEnsemble
               ? `<span class="mode-pill official">👑 3モデル統合・厳選</span>`
-              : `<span class="mode-pill official">公式本命（直近${rec.learnedCount}回学習）</span>`));
+              : `<span class="mode-pill official">公式本命（${learnTagStr}）</span>`));
 
         let betTypeSelectHtml = '';
         if (type === 'numbers3') {
@@ -6242,7 +6263,9 @@
       APP_STATE.isCustomMode = false;
       APP_STATE.customSeedOffset = 0;
       renderAll();
-      showToast('直近データの「公式本命」へ戻しました');
+      const type = APP_STATE.currentType;
+      const scopeLabel = isNumbersWindowType(type) ? '直近550回統計' : '全期間累積統計';
+      showToast(`${scopeLabel}の「公式本命」へ戻しました`);
     });
 
     document.getElementById('openHistoryBtn').addEventListener('click', () => {
