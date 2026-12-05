@@ -1832,7 +1832,7 @@
       cursor: pointer;
     }
 
-    /* 14-Day Single Column Calendar List (Compact 2-Row Layout) */
+    /* 14-Day Single Column Calendar List (Compact 2-Row + Void Time Line) */
     .calendar-list {
       display: flex;
       flex-direction: column;
@@ -1978,6 +1978,42 @@
       flex-shrink: 0;
     }
 
+    .cal-void-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 3.5px;
+      border-top: 1px dotted rgba(138, 100, 20, 0.24);
+      font-size: 10px;
+    }
+
+    .void-label-tag {
+      font-weight: 800;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .void-time-chip {
+      font-weight: 800;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(139, 30, 30, 0.11);
+      color: #7D1717;
+      border: 1px solid rgba(139, 30, 30, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .void-time-chip.no-void {
+      background: rgba(30, 86, 49, 0.11);
+      color: #1E5631;
+      border: 1px solid rgba(30, 86, 49, 0.26);
+    }
+
     /* Toast Notification */
     .toast-banner {
       position: fixed;
@@ -2104,7 +2140,7 @@
       <!-- Stacked Single-Row Utility Buttons -->
       <div class="utility-stack">
         <button type="button" class="utility-btn" id="openCalendarBtn">
-          <span>📅 14日間開運暦（六曜・一粒万倍日・大安）</span>
+          <span>📅 14日間開運暦（六曜・一粒万倍日・ボイド）</span>
           <span class="sub-pill">別画面で開く ↗</span>
         </button>
 
@@ -2184,7 +2220,7 @@
     /**
      * くじ日和（データ＆開運 宝くじ予想帳）
      * 6種全アルゴリズム完全最適化版＋ロト3種・ビンゴ5第4推奨（アンサンブル統合モデル）搭載版
-     * 日付算出・過去日付正規化ロジック高精度化 ＋ 公式本命スナップショット完全固定化版
+     * 日付算出・過去日付正規化ロジック高精度化 ＋ 全6種公式本命スナップショット完全固定化 ＋ 14日間開運暦ボイドタイム搭載版
      */
     const LOTTERY_CONFIG = {
       numbers3: {
@@ -2273,6 +2309,7 @@
 
     const SESSION_STORAGE_KEY = 'kujibiyori_ui_state_v1';
     const SNAPSHOT_STORAGE_KEY = 'kujibiyori_official_snapshots_v1';
+    const MAX_SNAPSHOT_ENTRIES = 1000;
 
     function loadOfficialSnapshots() {
       try {
@@ -2288,16 +2325,53 @@
       }
     }
 
-    function saveOfficialSnapshot(snapshotKey, recs) {
+    function persistOfficialSnapshots() {
       try {
-        APP_STATE.officialSnapshots[snapshotKey] = recs;
-        // 容量肥大化を防ぐため直近120件のみ保持
         const keys = Object.keys(APP_STATE.officialSnapshots);
-        if (keys.length > 120) {
-          delete APP_STATE.officialSnapshots[keys[0]];
+        if (keys.length > MAX_SNAPSHOT_ENTRIES) {
+          const excess = keys.length - MAX_SNAPSHOT_ENTRIES;
+          for (let i = 0; i < excess; i++) {
+            delete APP_STATE.officialSnapshots[keys[i]];
+          }
         }
         localStorage.setItem(SNAPSHOT_STORAGE_KEY, JSON.stringify(APP_STATE.officialSnapshots));
       } catch (e) {}
+    }
+
+    function saveOfficialSnapshot(snapshotKey, recs, deferPersist = false) {
+      try {
+        APP_STATE.officialSnapshots[snapshotKey] = recs.map(r => ({
+          ...r,
+          numbers: [...r.numbers]
+        }));
+        if (!deferPersist) {
+          persistOfficialSnapshots();
+        }
+      } catch (e) {}
+    }
+
+    function prewarmAllOfficialSnapshots() {
+      let addedCount = 0;
+      Object.keys(LOTTERY_CONFIG).forEach(type => {
+        const targetR = APP_STATE.targetRounds[type];
+        const history = APP_STATE.historyData[type] || [];
+        const minPast = history.length > 0 ? Math.max(history[0].round, targetR - 30) : targetR - 30;
+        const modes = (type === 'numbers3') ? [false, true] : [false];
+
+        modes.forEach(miniFlag => {
+          for (let r = minPast; r <= targetR; r++) {
+            const key = `${type}_${miniFlag ? 'mini_' : ''}${r}`;
+            if (!APP_STATE.officialSnapshots[key]) {
+              computeOfficialRecommendationsCore(type, r, miniFlag, true);
+              addedCount++;
+            }
+          }
+        });
+      });
+
+      if (addedCount > 0) {
+        persistOfficialSnapshots();
+      }
     }
 
     function saveSessionState() {
@@ -2583,6 +2657,283 @@
       }
       return Math.round(yen / 10000).toLocaleString() + '万';
     }
+
+    /* ================= ASTRONOMICAL VOID-OF-COURSE MOON ENGINE (JST) ================= */
+    const ASTRO_VOID_ENGINE = (function() {
+      const RAD = Math.PI / 180;
+      const DEG = 180 / Math.PI;
+      const norm360 = (a) => ((a % 360) + 360) % 360;
+
+      function getJulianDaysJ2000(utcMs) {
+        return (utcMs / 86400000) - 10957.5;
+      }
+
+      function solveKepler(M_deg, e) {
+        const M = norm360(M_deg) * RAD;
+        let E = M + e * Math.sin(M) * (1.0 + e * Math.cos(M));
+        for (let i = 0; i < 6; i++) {
+          const dE = (E - e * Math.sin(E) - M) / (1.0 - e * Math.cos(E));
+          E -= dE;
+        }
+        return E;
+      }
+
+      function getHeliocentricCoords(body, d) {
+        let N, i, w, a, e, M;
+        if (body === 'sun') {
+          N = 0.0;
+          i = 0.0;
+          w = 282.9404 + 4.70935E-5 * d;
+          a = 1.000000;
+          e = 0.016709 - 1.151E-9 * d;
+          M = 356.0470 + 0.9856002585 * d;
+        } else if (body === 'mercury') {
+          N = 48.3313 + 3.24587E-5 * d;
+          i = 7.0047 + 5.00E-8 * d;
+          w = 29.1241 + 1.01444E-5 * d;
+          a = 0.387098;
+          e = 0.205635 + 5.59E-10 * d;
+          M = 168.6562 + 4.0923344368 * d;
+        } else if (body === 'venus') {
+          N = 76.6799 + 2.46590E-5 * d;
+          i = 3.3946 + 2.75E-8 * d;
+          w = 54.8910 + 1.38374E-5 * d;
+          a = 0.723330;
+          e = 0.006773 - 1.302E-9 * d;
+          M = 48.0052 + 1.6021302244 * d;
+        } else if (body === 'mars') {
+          N = 49.5574 + 2.11081E-5 * d;
+          i = 1.8497 - 1.78E-8 * d;
+          w = 286.5016 + 2.92961E-5 * d;
+          a = 1.523688;
+          e = 0.093405 + 2.516E-9 * d;
+          M = 18.6021 + 0.5240207766 * d;
+        } else if (body === 'jupiter') {
+          N = 100.4542 + 2.76854E-5 * d;
+          i = 1.3030 - 1.557E-7 * d;
+          w = 273.8777 + 1.64505E-5 * d;
+          a = 5.20256;
+          e = 0.048498 + 4.469E-9 * d;
+          M = 19.8950 + 0.0830853001 * d;
+        } else if (body === 'saturn') {
+          N = 113.6634 + 2.38980E-5 * d;
+          i = 2.4886 - 1.081E-7 * d;
+          w = 339.3939 + 2.97661E-5 * d;
+          a = 9.55475;
+          e = 0.055546 - 9.499E-9 * d;
+          M = 316.9670 + 0.0334442282 * d;
+        }
+
+        const E = solveKepler(M, e);
+        const xv = a * (Math.cos(E) - e);
+        const yv = a * (Math.sqrt(1.0 - e * e) * Math.sin(E));
+        const v = Math.atan2(yv, xv);
+        const r = Math.sqrt(xv * xv + yv * yv);
+
+        if (body === 'sun') {
+          const lonsun = norm360(v * DEG + w);
+          return {
+            x: r * Math.cos(lonsun * RAD),
+            y: r * Math.sin(lonsun * RAD),
+            z: 0,
+            lon: lonsun
+          };
+        }
+
+        const Nrad = N * RAD;
+        const irad = i * RAD;
+        const vw = v + w * RAD;
+        const xh = r * (Math.cos(Nrad) * Math.cos(vw) - Math.sin(Nrad) * Math.sin(vw) * Math.cos(irad));
+        const yh = r * (Math.sin(Nrad) * Math.cos(vw) + Math.cos(Nrad) * Math.sin(vw) * Math.cos(irad));
+        const zh = r * (Math.sin(vw) * Math.sin(irad));
+        return { x: xh, y: yh, z: zh };
+      }
+
+      function getEclipticLongitudes(utcMs) {
+        const d = getJulianDaysJ2000(utcMs);
+
+        // 1. Geocentric Moon Longitude (with major periodic perturbations)
+        const Nm = (125.1228 - 0.0529538083 * d) * RAD;
+        const im = (5.1454) * RAD;
+        const wm = (318.0634 + 0.1643573223 * d) * RAD;
+        const am = 60.2666;
+        const em = 0.054900;
+        const Mm = norm360(115.3654 + 13.0649929509 * d);
+
+        const Em = solveKepler(Mm, em);
+        const xvm = am * (Math.cos(Em) - em);
+        const yvm = am * (Math.sqrt(1.0 - em * em) * Math.sin(Em));
+        const vm = Math.atan2(yvm, xvm);
+        const rm = Math.sqrt(xvm * xvm + yvm * yvm);
+
+        const xhm = rm * (Math.cos(Nm) * Math.cos(vm + wm) - Math.sin(Nm) * Math.sin(vm + wm) * Math.cos(im));
+        const yhm = rm * (Math.sin(Nm) * Math.cos(vm + wm) + Math.cos(Nm) * Math.sin(vm + wm) * Math.cos(im));
+        let moonLon = norm360(Math.atan2(yhm, xhm) * DEG);
+
+        const Ms = norm360(356.0470 + 0.9856002585 * d) * RAD;
+        const MmRad = Mm * RAD;
+        const Ls = (282.9404 + 4.70935E-5 * d) * RAD + Ms;
+        const Lm = Nm + wm + MmRad;
+        const D = Lm - Ls;
+        const F = Lm - Nm;
+
+        moonLon += -1.274 * Math.sin(MmRad - 2 * D)
+                   + 0.658 * Math.sin(2 * D)
+                   - 0.186 * Math.sin(Ms)
+                   - 0.059 * Math.sin(2 * MmRad - 2 * D)
+                   - 0.057 * Math.sin(MmRad - 2 * D + Ms)
+                   + 0.053 * Math.sin(MmRad + 2 * D)
+                   + 0.046 * Math.sin(2 * D - Ms)
+                   + 0.041 * Math.sin(MmRad - Ms)
+                   - 0.035 * Math.sin(D)
+                   - 0.031 * Math.sin(MmRad + Ms)
+                   - 0.015 * Math.sin(2 * F - 2 * D)
+                   + 0.011 * Math.sin(MmRad - 4 * D);
+        moonLon = norm360(moonLon);
+
+        // 2. Geocentric Sun & Classical Planets (Mercury, Venus, Mars, Jupiter, Saturn)
+        const sun = getHeliocentricCoords('sun', d);
+        const planets = ['mercury', 'venus', 'mars', 'jupiter', 'saturn'].map(p => {
+          const hc = getHeliocentricCoords(p, d);
+          const xg = hc.x + sun.x;
+          const yg = hc.y + sun.y;
+          return norm360(Math.atan2(yg, xg) * DEG);
+        });
+
+        return {
+          moon: moonLon,
+          targets: [sun.lon, ...planets]
+        };
+      }
+
+      function computeVoidIntervals(rangeStartUtcMs, rangeEndUtcMs) {
+        const stepMs = 10 * 60 * 1000;
+        const scanStart = rangeStartUtcMs - 38 * 3600000;
+        const scanEnd = rangeEndUtcMs + 38 * 3600000;
+        const ASPECT_ANGLES = [0, 60, 90, 120, 180];
+
+        const samples = [];
+        for (let t = scanStart; t <= scanEnd; t += stepMs) {
+          const pos = getEclipticLongitudes(t);
+          samples.push({
+            t,
+            moon: pos.moon,
+            sign: Math.floor(pos.moon / 30),
+            targets: pos.targets
+          });
+        }
+
+        const signIngresses = [];
+        const aspectHits = [];
+
+        for (let i = 1; i < samples.length; i++) {
+          const prev = samples[i - 1];
+          const curr = samples[i];
+
+          if (prev.sign !== curr.sign) {
+            const targetBoundary = curr.sign * 30;
+            let d1 = norm360(targetBoundary - prev.moon);
+            if (d1 > 180) d1 -= 360;
+            let d2 = norm360(curr.moon - prev.moon);
+            if (d2 > 180) d2 -= 360;
+            const frac = d2 !== 0 ? Math.max(0, Math.min(1, d1 / d2)) : 0.5;
+            signIngresses.push(prev.t + frac * stepMs);
+          }
+
+          for (let pIdx = 0; pIdx < curr.targets.length; pIdx++) {
+            const diffPrev = norm360(prev.moon - prev.targets[pIdx]);
+            const diffCurr = norm360(curr.moon - curr.targets[pIdx]);
+
+            for (let aIdx = 0; aIdx < ASPECT_ANGLES.length; aIdx++) {
+              const ang = ASPECT_ANGLES[aIdx];
+              let e1 = diffPrev - ang;
+              if (e1 > 180) e1 -= 360;
+              if (e1 < -180) e1 += 360;
+
+              let e2 = diffCurr - ang;
+              if (e2 > 180) e2 -= 360;
+              if (e2 < -180) e2 += 360;
+
+              if (Math.abs(e1) < 25 && Math.abs(e2) < 25) {
+                if ((e1 <= 0 && e2 >= 0) || (e1 >= 0 && e2 <= 0)) {
+                  const denom = Math.abs(e1) + Math.abs(e2);
+                  const frac = denom > 0 ? Math.abs(e1) / denom : 0.5;
+                  aspectHits.push(prev.t + frac * stepMs);
+                }
+              }
+            }
+          }
+        }
+
+        aspectHits.sort((a, b) => a - b);
+        const intervals = [];
+
+        for (const ingressT of signIngresses) {
+          let lastAspectT = null;
+          for (let i = aspectHits.length - 1; i >= 0; i--) {
+            if (aspectHits[i] < ingressT - 60000) {
+              lastAspectT = aspectHits[i];
+              break;
+            }
+          }
+          if (lastAspectT !== null && ingressT - lastAspectT >= 120000) {
+            intervals.push({ startUtc: lastAspectT, endUtc: ingressT });
+          }
+        }
+        return intervals;
+      }
+
+      function formatJstHm(utcMs) {
+        const jst = new Date(utcMs + 9 * 3600000);
+        const hh = String(jst.getUTCHours()).padStart(2, '0');
+        const mm = String(jst.getUTCMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      function get14DayVoidMap(startDateObj) {
+        const y0 = startDateObj.getFullYear();
+        const m0 = startDateObj.getMonth();
+        const d0 = startDateObj.getDate();
+
+        const day0StartUtc = Date.UTC(y0, m0, d0, 0, 0, 0) - 9 * 3600000;
+        const day14EndUtc = day0StartUtc + 14 * 86400000;
+        const intervals = computeVoidIntervals(day0StartUtc, day14EndUtc);
+
+        const resultList = [];
+        for (let i = 0; i < 14; i++) {
+          const dStart = day0StartUtc + i * 86400000;
+          const dEnd = dStart + 86400000;
+          const hits = [];
+
+          for (const iv of intervals) {
+            if (iv.endUtc > dStart && iv.startUtc < dEnd) {
+              let startStr = '';
+              let endStr = '';
+
+              if (iv.startUtc >= dStart) {
+                startStr = formatJstHm(iv.startUtc);
+              } else {
+                const prevJst = new Date(iv.startUtc + 9 * 3600000);
+                startStr = `前日${String(prevJst.getUTCHours()).padStart(2, '0')}:${String(prevJst.getUTCMinutes()).padStart(2, '0')}`;
+              }
+
+              if (iv.endUtc <= dEnd) {
+                endStr = formatJstHm(iv.endUtc);
+              } else {
+                const nextJst = new Date(iv.endUtc + 9 * 3600000);
+                endStr = `翌${String(nextJst.getUTCHours()).padStart(2, '0')}:${String(nextJst.getUTCMinutes()).padStart(2, '0')}`;
+              }
+
+              hits.push(`${startStr}〜${endStr}`);
+            }
+          }
+          resultList.push(hits);
+        }
+        return resultList;
+      }
+
+      return { get14DayVoidMap };
+    })();
 
     /* ================= PRECISION LUNAR & AUSPICIOUS CALENDAR (2025-2030) ================= */
     const LUNAR_NEW_MOONS = [
@@ -2918,6 +3269,9 @@
         APP_STATE.isCloudSynced = false;
       }
 
+      // 全6種すべての次回対象回および直近過去回の公式本命を一括生成・自動固定（歯抜け防止）
+      prewarmAllOfficialSnapshots();
+
       const currentTarget = APP_STATE.targetRounds[APP_STATE.currentType];
       const minAvail = APP_STATE.historyData[APP_STATE.currentType]?.[0]?.round ?? (currentTarget - 100);
       if (savedSession && typeof savedSession.selectedRound === 'number') {
@@ -3122,12 +3476,6 @@
       };
     }
 
-    /**
-     * 指定された回号（round）の抽選時点における「繰越キャリーオーバー有無」を厳密に判定する
-     * ・次回購入予測対象（targetRound）の場合：現在の carryoverInfo[type].amount > 0
-     * ・過去回（round < targetRound）の場合：直前回（round - 1）の抽選結果で発生した繰越金（prevDraw.carryover）を参照し、
-     *   万が一データ未記載の場合は当該回の carryover もフォールバック確認する
-     */
     function resolveCarryoverForRound(type, round) {
       if (type !== 'loto6' && type !== 'loto7') return false;
       const isTarget = round === APP_STATE.targetRounds[type];
@@ -3146,14 +3494,9 @@
       return false;
     }
 
-    function generateThreeRecommendations(type, round, isCustom, customOffset) {
-      const cfg = LOTTERY_CONFIG[type];
-      const isMiniSpecial = (type === 'numbers3' && APP_STATE.n3MiniMode);
-      const isTarget = round === APP_STATE.targetRounds[type];
-      const snapshotKey = `${type}_${isMiniSpecial ? 'mini_' : ''}${round}`;
-
-      // 公式本命モード（!isCustom）の場合、保存済みスナップショットがあれば最優先で復元（購入時と100%完全一致を保証）
-      if (!isCustom && APP_STATE.officialSnapshots[snapshotKey]) {
+    function computeOfficialRecommendationsCore(type, round, forceMiniFlag, deferPersist = false) {
+      const snapshotKey = `${type}_${forceMiniFlag ? 'mini_' : ''}${round}`;
+      if (APP_STATE.officialSnapshots[snapshotKey]) {
         const savedList = APP_STATE.officialSnapshots[snapshotKey];
         if (Array.isArray(savedList) && savedList.length > 0) {
           return savedList.map(item => ({
@@ -3164,6 +3507,29 @@
         }
       }
 
+      const recs = buildRecommendationsByAlgorithm(type, round, false, 0, forceMiniFlag);
+      const statsCount = recs[0]?.learnedCount || 0;
+      if (statsCount > 0) {
+        saveOfficialSnapshot(snapshotKey, recs, deferPersist);
+        return recs.map(item => ({
+          ...item,
+          numbers: [...item.numbers],
+          isFromSnapshot: true
+        }));
+      }
+      return recs;
+    }
+
+    function generateThreeRecommendations(type, round, isCustom, customOffset) {
+      const isMiniSpecial = (type === 'numbers3' && APP_STATE.n3MiniMode);
+      if (!isCustom) {
+        return computeOfficialRecommendationsCore(type, round, isMiniSpecial, false);
+      }
+      return buildRecommendationsByAlgorithm(type, round, true, customOffset, isMiniSpecial);
+    }
+
+    function buildRecommendationsByAlgorithm(type, round, isCustom, customOffset, isMiniSpecial) {
+      const cfg = LOTTERY_CONFIG[type];
       const stats = analyzeCumulativeStats(type, round);
       const cond = APP_STATE.conditions[type];
       const isNumbersGame = (type === 'numbers3' || type === 'numbers4') && !isMiniSpecial;
@@ -3848,12 +4214,6 @@
             learnedCount: stats.totalCount
           });
         }
-      }
-
-      // 次回購入予測対象（isTarget）の公式本命を初めて表示した際、スナップショットとして端末に永続保存する
-      // これにより抽選終了後に過去回として振り返った際も、購入時に見た公式本命と100%同一の買い目が保持される
-      if (!isCustom && isTarget && stats.totalCount > 0) {
-        saveOfficialSnapshot(snapshotKey, baseRecs);
       }
 
       return baseRecs;
@@ -5257,10 +5617,11 @@
       });
     }
 
-    /* ================= 14-DAY LUCKY CALENDAR MODAL (COMPACT 2-ROW) ================= */
+    /* ================= 14-DAY LUCKY CALENDAR MODAL (COMPACT + VOID TIME) ================= */
     function openCalendarModal() {
       const body = document.getElementById('calendarModalBody');
       const today = new Date();
+      const voidMap = ASTRO_VOID_ENGINE.get14DayVoidMap(today);
       let html = '<div class="calendar-list">';
 
       for (let i = 0; i < 14; i++) {
@@ -5268,12 +5629,17 @@
         d.setDate(today.getDate() + i);
         const dateLabel = formatDateWithWeekday(d);
         const info = getAuspiciousInfoForDate(d);
+        const dayVoids = voidMap[i] || [];
 
         const isSuper = info.rokuyo === '大安' || info.tags.length > 0 || info.moonTags.length > 0;
 
         const drawsHtml = info.draws.length > 0
           ? info.draws.map(dr => `<span class="draw-lotto-chip ${dr.major ? 'major' : ''}">${dr.name}</span>`).join('')
           : `<span class="draw-none-text">抽選なし</span>`;
+
+        const voidHtml = dayVoids.length > 0
+          ? `<span class="void-time-chip">⚠️ ${dayVoids.join(' / ')}</span>`
+          : `<span class="void-time-chip no-void">✨ なし（終日購入吉）</span>`;
 
         html += `
           <div class="cal-row ${isSuper ? 'super-lucky' : ''}">
@@ -5291,6 +5657,10 @@
                 ${drawsHtml}
               </div>
               <span class="cal-lunar-inline">${info.lunarStr}</span>
+            </div>
+            <div class="cal-void-line">
+              <span class="void-label-tag">🌘ボイド時間:</span>
+              ${voidHtml}
             </div>
           </div>
         `;
