@@ -2478,7 +2478,7 @@
     }
 
     function getOfficialSnapshotKey(type, round, isMiniSpecial) {
-      const verTag = isNumbersWindowType(type) ? 'v3' : 'v4full';
+      const verTag = isNumbersWindowType(type) ? 'v3' : 'v5pure';
       return `${type}_${isMiniSpecial ? 'mini' : 'std'}_r${round}_${verTag}`;
     }
 
@@ -3822,7 +3822,7 @@
 
       const baseRecs = models.map((model, mIdx) => {
         const useCoBoost = hasCarryover && model.mode === 'harmony';
-        const verTag = isNumbersWindowType(type) ? 'v3' : 'v4full';
+        const verTag = isNumbersWindowType(type) ? 'v3' : 'v5pure';
         const seedStr = isCustom
           ? `custom_${verTag}_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_off${customOffset}_${JSON.stringify(cond)}`
           : `official_${verTag}_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_n${stats.totalCount}_co${useCoBoost ? 1 : 0}`;
@@ -4011,17 +4011,17 @@
               const pGap = Math.max(0.25, 1 + (expectedPosCount - pAll) / Math.max(8, expectedPosCount));
               const pReb = stats.posRebound[pos][d] || 1.0;
 
-              const isSamePosPull = (lastPosDigit === d) ? 1.40 : 1.0;
-              const isSamePosWheelAdj = isCircularWheelAdjacent(lastPosDigit, d) ? 1.24 : 1.0;
-              const isSamePosShadow = isWheelShadowDigit(lastPosDigit, d) ? 1.18 : 1.0;
+              const isSamePosPull = (lastPosDigit === d) ? 1.52 : 1.0;
+              const isSamePosWheelAdj = isCircularWheelAdjacent(lastPosDigit, d) ? 1.35 : 1.0;
+              const isSamePosShadow = isWheelShadowDigit(lastPosDigit, d) ? 1.28 : 1.0;
 
               let w = 1.0;
               if (model.mode === 'straight_wheel') {
-                w = pGap * (1 + pRec * 0.20 + pHot15 * 0.36) * isSamePosPull * isSamePosWheelAdj * isSamePosShadow;
+                w = pGap * (1 + pRec * 0.22 + pHot15 * 0.45) * isSamePosPull * isSamePosWheelAdj * isSamePosShadow;
               } else if (model.mode === 'box_harmony') {
                 const globalRec = stats.freqRecent[d] || 0;
                 const globalHot15 = stats.freqHot15[d] || 0;
-                w = (1 + globalRec * 0.12 + globalHot15 * 0.22) * (1 + pRec * 0.18 + pHot15 * 0.24) * isSamePosWheelAdj * isSamePosShadow;
+                w = (1 + globalRec * 0.14 + globalHot15 * 0.28) * (1 + pRec * 0.20 + pHot15 * 0.30) * isSamePosWheelAdj * isSamePosShadow;
               } else {
                 w = Math.pow(Math.max(0.45, pReb), 1.65) * pGap;
               }
@@ -4152,8 +4152,6 @@
             if (excludeSet.has(n)) continue;
             const allCount = stats.freqAll[n] || 0;
             const recCount = stats.freqRecent[n] || 0;
-            const hot15Count = stats.freqHot15[n] || 0;
-            const bonusRec = stats.bonusFreqRecent[n] || 0;
 
             const convergenceGap = Math.max(0.25, 1 + (expectedCount - allCount) / Math.max(10, expectedCount));
             const rebScore = stats.reboundRatio[n] || 1.0;
@@ -4163,21 +4161,17 @@
             const isPull = stats.lastDraw && stats.lastDraw.main.includes(n) ? pullFactor : 1.0;
             const isSlide = stats.lastDraw && stats.lastDraw.main.some(x => Math.abs(x - n) === 1) ? slideFactor : 1.0;
 
-            const isBonusPromote = stats.lastBonusSet.has(n) ? (isLoto7 ? 1.38 : 1.32) : 1.0;
-            const bonusTrendBoost = 1 + bonusRec * 0.14;
-            const hotMomentum = 1 + hot15Count * 0.18;
-
             const coHighBoost = (useCoBoost && n >= 32) ? 1.28 : 1.0;
             const alreadyUsedCount = isMiniLoto ? (miniLotoChosenTracker.get(n) || 0) : 0;
             const diversityFactor = isMiniLoto ? Math.pow(0.62, alreadyUsedCount) : 1.0;
 
             let weight = 1.0;
             if (model.mode === 'hybrid') {
-              weight = convergenceGap * (1 + recCount * 0.20) * hotMomentum * isPull * isSlide * isBonusPromote * diversityFactor;
+              weight = convergenceGap * (1 + recCount * 0.24) * isPull * isSlide * diversityFactor;
             } else if (model.mode === 'rebound') {
               weight = Math.pow(Math.max(0.5, rebScore), 1.45) * convergenceGap * diversityFactor;
             } else {
-              weight = (1 + recCount * 0.18) * (1 + hot15Count * 0.14) * bonusTrendBoost * isSlide * coHighBoost * diversityFactor;
+              weight = (1 + recCount * 0.25) * isSlide * coHighBoost * diversityFactor;
             }
             weight *= (0.72 + rng() * 0.56);
             scoredNums.push({ n, weight });
@@ -4283,18 +4277,16 @@
           const pullMatches = stats.lastDraw
             ? numbers.filter(n => stats.lastDraw.main.includes(n)).length
             : 0;
-          const bonusPromotedCount = numbers.filter(n => stats.lastBonusSet.has(n)).length;
-          const bonusNote = bonusPromotedCount > 0 ? `・B昇格${bonusPromotedCount}個` : '';
 
           if (isMiniLoto) {
             rationale = model.mode === 'hybrid'
-              ? `【31数字高密度特化】全${stats.totalCount}回の長期収束＋直近15回ホット順張り＋ボーナス昇格ロジックに、前回引っ張り（${pullMatches}個${bonusNote}）・連番（${consecCount}組）を融合した本命構成。`
+              ? `【31数字高密度特化】全${stats.totalCount}回の長期収束＋直近30回トレンドに、前回引っ張り（${pullMatches}個）・連番（${consecCount}組）を純粋融合した本命構成。`
               : model.mode === 'rebound'
               ? `【周期リバウンド＆分散】全${stats.totalCount}回の平均出現間隔超過数字を軸にしつつ、第1推奨と被りすぎないポートフォリオ分散で的中網羅率を高めた構成。`
               : `【トレンド黄金比＆末尾シンクロ】直近30回の当選サム平均（${stats.recentMeanSum}）と奇偶・同末尾一致（${lastDigitPairsCount}組）を整え、31数字を広くカバーする構成。`;
           } else {
             rationale = model.mode === 'hybrid'
-              ? `【王道確率重視】全${stats.totalCount}回の出現率乖離＋超短期15回ホット順張りに、引っ張り（${pullMatches}個${bonusNote}）・連番（${consecCount}組）を純粋融合した進化本命構成。`
+              ? `【王道確率重視】全${stats.totalCount}回の出現率乖離＋直近30回トレンドに、引っ張り（${pullMatches}個）・連番（${consecCount}組）を純粋融合した進化本命構成。`
               : model.mode === 'rebound'
               ? `【王道確率重視】全${stats.totalCount}回の全蓄積履歴から実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を純粋抽出した反発狙い構成。`
               : useCoBoost
@@ -4325,8 +4317,8 @@
       /* ================= 第4推奨：アンサンブル統合モデル（ロト6・ロト7・ミニロト・ビンゴ5専用） ================= */
       if (type === 'loto6' || type === 'loto7' || type === 'miniloto' || type === 'bingo5') {
         const ensSeed = isCustom
-          ? `ensemble_custom_v4full_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
-          : `ensemble_official_v4full_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
+          ? `ensemble_custom_v5pure_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
+          : `ensemble_official_v5pure_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
         const ensRng = mulberry32(stringToSeed(ensSeed));
 
         if (type === 'bingo5') {
@@ -4408,7 +4400,7 @@
             .map(num => ({
               n: num,
               weight: (modelPriorityBonus.get(num) || 1.0)
-                * (1 + (stats.freqRecent[num] || 0) * 0.08 + (stats.freqHot15[num] || 0) * 0.10)
+                * (1 + (stats.freqRecent[num] || 0) * 0.12)
                 * ((hasCarryover && num >= 32) ? 1.18 : 1.0)
             }));
 
