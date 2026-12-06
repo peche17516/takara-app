@@ -2479,9 +2479,9 @@
 
     function getOfficialSnapshotKey(type, round, isMiniSpecial) {
       const verTag = isNumbersWindowType(type)
-        ? 'v3'
-        : (type === 'bingo5' ? 'v5pure' : 'v1orig');
-      return `${type}_${isMiniSpecial ? 'mini' : 'std'}_r${round}_${verTag}`;
+        ? '_v3'
+        : (type === 'bingo5' ? '_v5pure' : '');
+      return `${type}_${isMiniSpecial ? 'mini' : 'std'}_r${round}${verTag}`;
     }
 
     function getSavedOfficialSnapshot(type, round, isMiniSpecial) {
@@ -3825,11 +3825,11 @@
       const baseRecs = models.map((model, mIdx) => {
         const useCoBoost = hasCarryover && model.mode === 'harmony';
         const verTag = isNumbersWindowType(type)
-          ? 'v3'
-          : (type === 'bingo5' ? 'v5pure' : 'v1orig');
+          ? 'v3_'
+          : (type === 'bingo5' ? 'v5pure_' : '');
         const seedStr = isCustom
-          ? `custom_${verTag}_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_off${customOffset}_${JSON.stringify(cond)}`
-          : `official_${verTag}_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_n${stats.totalCount}_co${useCoBoost ? 1 : 0}`;
+          ? `custom_${verTag}${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_off${customOffset}_${JSON.stringify(cond)}`
+          : `official_${verTag}${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_n${stats.totalCount}_co${useCoBoost ? 1 : 0}`;
         const rng = mulberry32(stringToSeed(seedStr));
 
         let numbers = [];
@@ -4311,10 +4311,10 @@
 
       /* ================= 第4推奨：アンサンブル統合モデル（ロト6・ロト7・ミニロト・ビンゴ5専用） ================= */
       if (type === 'loto6' || type === 'loto7' || type === 'miniloto' || type === 'bingo5') {
-        const ensVerTag = type === 'bingo5' ? 'v5pure' : 'v1orig';
+        const ensVerTag = type === 'bingo5' ? 'v5pure_' : '';
         const ensSeed = isCustom
-          ? `ensemble_custom_${ensVerTag}_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
-          : `ensemble_official_${ensVerTag}_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
+          ? `ensemble_custom_${ensVerTag}${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
+          : `ensemble_official_${ensVerTag}${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
         const ensRng = mulberry32(stringToSeed(ensSeed));
 
         if (type === 'bingo5') {
