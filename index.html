@@ -2346,7 +2346,7 @@
     /**
      * くじ日和（データ＆開運 宝くじ予想帳）
      * くじ種別ハイブリッド母数（ナンバーズ：直近550回スライド／ロト6・7・ミニロト・ビンゴ5：全期間100%累積学習）
-     * ＋順張りホット波＋ボーナス昇格＋末尾シンクロ＋極端サムガード＋風車盤裏数字＋第4推奨アンサンブル統合＋天文ボイドタイム搭載版
+     * ＋爆速オンデマンド起動＆メモリキャッシュ最適化版
      */
     const LOTTERY_CONFIG = {
       numbers3: {
@@ -2441,6 +2441,9 @@
     const MAX_SNAPSHOT_ENTRIES = 1000;
     const NUMBERS_SLIDING_WINDOW = 550;
 
+    let SNAPSHOT_MEM_CACHE = null;
+    const STATS_MEM_CACHE = new Map();
+
     function isNumbersWindowType(type) {
       return type === 'numbers3' || type === 'numbers4';
     }
@@ -2452,13 +2455,19 @@
     }
 
     function loadOfficialSnapshots() {
+      if (SNAPSHOT_MEM_CACHE !== null) return SNAPSHOT_MEM_CACHE;
       try {
         const raw = localStorage.getItem(OFFICIAL_SNAPSHOT_KEY);
-        if (!raw) return {};
+        if (!raw) {
+          SNAPSHOT_MEM_CACHE = {};
+          return SNAPSHOT_MEM_CACHE;
+        }
         const parsed = JSON.parse(raw);
-        return (parsed && typeof parsed === 'object') ? parsed : {};
+        SNAPSHOT_MEM_CACHE = (parsed && typeof parsed === 'object') ? parsed : {};
+        return SNAPSHOT_MEM_CACHE;
       } catch (e) {
-        return {};
+        SNAPSHOT_MEM_CACHE = {};
+        return SNAPSHOT_MEM_CACHE;
       }
     }
 
@@ -2522,6 +2531,31 @@
       }
       const thisDraw = history.find(d => d.round === round);
       return !!(thisDraw && thisDraw.carryover > 0);
+    }
+
+    function ensureSnapshotForRound(type, round, verifiedCloud = false) {
+      const isTargetRound = (round === APP_STATE.targetRounds[type]);
+      const hasCarryover = resolveCarryoverForRound(type, round);
+
+      const existingStd = getSavedOfficialSnapshot(type, round, false);
+      const shouldComputeStd = !existingStd
+        || (verifiedCloud && isTargetRound && (!existingStd.verifiedCloud || existingStd.hasCarryover !== hasCarryover));
+
+      if (shouldComputeStd) {
+        const recs = computeOfficialRecommendationsCore(type, round, false);
+        saveOfficialSnapshot(type, round, false, recs, hasCarryover, verifiedCloud);
+      }
+
+      if (type === 'numbers3') {
+        const existingMini = getSavedOfficialSnapshot(type, round, true);
+        const shouldComputeMini = !existingMini
+          || (verifiedCloud && isTargetRound && !existingMini.verifiedCloud);
+
+        if (shouldComputeMini) {
+          const miniRecs = computeOfficialRecommendationsCore(type, round, true);
+          saveOfficialSnapshot(type, round, true, miniRecs, false, verifiedCloud);
+        }
+      }
     }
 
     function saveSessionState() {
@@ -3289,40 +3323,6 @@
       return list;
     }
 
-    function prewarmAllOfficialSnapshots(verifiedCloud = false) {
-      Object.keys(LOTTERY_CONFIG).forEach(type => {
-        const target = APP_STATE.targetRounds[type];
-        const history = APP_STATE.historyData[type] || [];
-        const minRound = history.length > 0 ? history[0].round : Math.max(1, target - 30);
-        const startWarm = Math.max(minRound, target - 30);
-
-        for (let r = startWarm; r <= target; r++) {
-          const isTargetRound = (r === target);
-          const hasCarryover = resolveCarryoverForRound(type, r);
-
-          const existingStd = getSavedOfficialSnapshot(type, r, false);
-          const shouldOverwriteStd = !existingStd
-            || (verifiedCloud && isTargetRound && (!existingStd.verifiedCloud || existingStd.hasCarryover !== hasCarryover));
-
-          if (shouldOverwriteStd) {
-            const recs = computeOfficialRecommendationsCore(type, r, false);
-            saveOfficialSnapshot(type, r, false, recs, hasCarryover, verifiedCloud);
-          }
-
-          if (type === 'numbers3') {
-            const existingMini = getSavedOfficialSnapshot(type, r, true);
-            const shouldOverwriteMini = !existingMini
-              || (verifiedCloud && isTargetRound && !existingMini.verifiedCloud);
-
-            if (shouldOverwriteMini) {
-              const miniRecs = computeOfficialRecommendationsCore(type, r, true);
-              saveOfficialSnapshot(type, r, true, miniRecs, false, verifiedCloud);
-            }
-          }
-        }
-      });
-    }
-
     /* ================= CLOUD SYNC & STORAGE ================= */
     async function initializeData() {
       try {
@@ -3372,19 +3372,38 @@
         }
       }
 
+      STATS_MEM_CACHE.clear();
       Object.keys(LOTTERY_CONFIG).forEach(type => {
         const dynTarget = estimateDynamicBaseRound(type);
         APP_STATE.historyData[type] = generateFallbackArchive(type);
         APP_STATE.targetRounds[type] = dynTarget;
       });
 
-      prewarmAllOfficialSnapshots(false);
+      const initialTarget = APP_STATE.targetRounds[APP_STATE.currentType];
+      const initialMinAvail = APP_STATE.historyData[APP_STATE.currentType]?.[0]?.round ?? (initialTarget - 100);
+      if (savedSession && typeof savedSession.selectedRound === 'number') {
+        if (savedSession.selectedRound === savedSession.targetRoundAtSave) {
+          APP_STATE.selectedRound = initialTarget;
+        } else if (savedSession.selectedRound >= initialMinAvail && savedSession.selectedRound <= initialTarget) {
+          APP_STATE.selectedRound = savedSession.selectedRound;
+        } else {
+          APP_STATE.selectedRound = initialTarget;
+        }
+      } else {
+        APP_STATE.selectedRound = initialTarget;
+      }
+
+      // 起動直後はまず即座に初期画面を描画（0.1秒未満起動）
+      updateSyncStatusUI();
+      updateLedgerBadge();
+      renderAll();
 
       try {
         const resp = await fetch('./lottery_history.json?v=' + Date.now(), { cache: 'no-store' });
         if (resp.ok) {
           const json = await resp.json();
           if (json) {
+            STATS_MEM_CACHE.clear();
             Object.keys(LOTTERY_CONFIG).forEach(type => {
               const cfg = LOTTERY_CONFIG[type];
               const remoteList = Array.isArray(json[type]) ? json[type] : (json.lotteries && json.lotteries[type]);
@@ -3470,30 +3489,30 @@
               }
             });
             APP_STATE.isCloudSynced = true;
-            prewarmAllOfficialSnapshots(true);
+
+            const currentTarget = APP_STATE.targetRounds[APP_STATE.currentType];
+            const minAvail = APP_STATE.historyData[APP_STATE.currentType]?.[0]?.round ?? (currentTarget - 100);
+            if (savedSession && typeof savedSession.selectedRound === 'number') {
+              if (savedSession.selectedRound === savedSession.targetRoundAtSave) {
+                APP_STATE.selectedRound = currentTarget;
+              } else if (savedSession.selectedRound >= minAvail && savedSession.selectedRound <= currentTarget) {
+                APP_STATE.selectedRound = savedSession.selectedRound;
+              } else {
+                APP_STATE.selectedRound = currentTarget;
+              }
+            } else {
+              APP_STATE.selectedRound = currentTarget;
+            }
+
+            // クラウド同期完了時は現在選択中の回のみ即座に本ロック＆再描画（他回はオンデマンド計算）
+            ensureSnapshotForRound(APP_STATE.currentType, APP_STATE.selectedRound, true);
+            updateSyncStatusUI();
+            renderAll();
           }
         }
       } catch (e) {
         APP_STATE.isCloudSynced = false;
       }
-
-      const currentTarget = APP_STATE.targetRounds[APP_STATE.currentType];
-      const minAvail = APP_STATE.historyData[APP_STATE.currentType]?.[0]?.round ?? (currentTarget - 100);
-      if (savedSession && typeof savedSession.selectedRound === 'number') {
-        if (savedSession.selectedRound === savedSession.targetRoundAtSave) {
-          APP_STATE.selectedRound = currentTarget;
-        } else if (savedSession.selectedRound >= minAvail && savedSession.selectedRound <= currentTarget) {
-          APP_STATE.selectedRound = savedSession.selectedRound;
-        } else {
-          APP_STATE.selectedRound = currentTarget;
-        }
-      } else {
-        APP_STATE.selectedRound = currentTarget;
-      }
-
-      updateSyncStatusUI();
-      updateLedgerBadge();
-      renderAll();
     }
 
     function updateSoundButtonUI() {
@@ -3522,7 +3541,7 @@
       }
     }
 
-    /* ================= HYBRID STATISTICAL ENGINE (WITH HOT-15, BONUS PROMOTE & LAST-DIGIT SYNC) ================= */
+    /* ================= HYBRID STATISTICAL ENGINE ================= */
     function countConsecutivePairs(arr, isSortedGame) {
       if (arr.length < 2) return 0;
       let pairs = 0;
@@ -3539,19 +3558,6 @@
       return pairs;
     }
 
-    function countMatchingLastDigits(arr) {
-      const modCount = new Map();
-      arr.forEach(n => {
-        const d = n % 10;
-        modCount.set(d, (modCount.get(d) || 0) + 1);
-      });
-      let pairs = 0;
-      modCount.forEach(cnt => {
-        if (cnt >= 2) pairs += (cnt - 1);
-      });
-      return pairs;
-    }
-
     function isCircularWheelAdjacent(a, b) {
       const diff = Math.abs(a - b);
       return diff === 1 || diff === 9;
@@ -3562,6 +3568,11 @@
     }
 
     function analyzeCumulativeStats(type, beforeRound) {
+      const cacheKey = `${type}_${beforeRound}_${APP_STATE.isCloudSynced ? 1 : 0}`;
+      if (STATS_MEM_CACHE.has(cacheKey)) {
+        return STATS_MEM_CACHE.get(cacheKey);
+      }
+
       const allHistory = APP_STATE.historyData[type] || [];
       const pastDraws = allHistory.filter(d => d.round < beforeRound);
       const totalCount = pastDraws.length;
@@ -3704,7 +3715,7 @@
 
       const lastBonusSet = new Set(lastDraw && Array.isArray(lastDraw.bonus) ? lastDraw.bonus : []);
 
-      return {
+      const resultObj = {
         totalCount,
         recentCount: recentDraws.length,
         freqAll,
@@ -3731,6 +3742,8 @@
         recentDupRate,
         drawsSinceLastDuplicate
       };
+      STATS_MEM_CACHE.set(cacheKey, resultObj);
+      return resultObj;
     }
 
     function computeOfficialRecommendationsCore(type, round, isMiniSpecial) {
@@ -3740,6 +3753,7 @@
     function generateThreeRecommendations(type, round, isCustom, customOffset) {
       const isMiniSpecial = (type === 'numbers3' && APP_STATE.n3MiniMode);
       if (!isCustom) {
+        ensureSnapshotForRound(type, round, APP_STATE.isCloudSynced);
         const cached = getSavedOfficialSnapshot(type, round, isMiniSpecial);
         if (cached && Array.isArray(cached.recs) && cached.recs.length > 0) {
           return cached.recs.map(r => ({ ...r, isLockedSnapshot: true }));
