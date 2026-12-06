@@ -2478,7 +2478,9 @@
     }
 
     function getOfficialSnapshotKey(type, round, isMiniSpecial) {
-      const verTag = isNumbersWindowType(type) ? 'v3' : 'v5pure';
+      const verTag = isNumbersWindowType(type)
+        ? 'v3'
+        : (type === 'bingo5' ? 'v5pure' : 'v1orig');
       return `${type}_${isMiniSpecial ? 'mini' : 'std'}_r${round}_${verTag}`;
     }
 
@@ -3782,7 +3784,7 @@
         models = [
           {
             rank: '第1推奨',
-            title: '【31数字高密度】ボーナス昇格×ホット順張り本命',
+            title: '【31数字高密度】全履歴収束×引っ張り本命',
             mode: 'hybrid'
           },
           {
@@ -3792,7 +3794,7 @@
           },
           {
             rank: '第3推奨',
-            title: '【トレンド黄金比】直近サム平均×末尾シンクロ',
+            title: '【トレンド黄金比】直近サム平均×奇偶バランス',
             mode: 'harmony'
           }
         ];
@@ -3800,7 +3802,7 @@
         models = [
           {
             rank: '第1推奨',
-            title: isMiniSpecial ? '【ミニ特化】下2桁・風車バイアス×超短期融合' : 'ボーナス昇格 × ホット順張り融合本命',
+            title: isMiniSpecial ? '【ミニ特化】下2桁・風車バイアス×超短期融合' : '全履歴収束 × 直近トレンド融合本命',
             mode: 'hybrid'
           },
           {
@@ -3812,7 +3814,7 @@
             rank: '第3推奨',
             title: isMiniSpecial
               ? '【ミニ特化】下2桁・最新トレンド黄金比'
-              : (hasCarryover ? '👑CO独り占め戦略・高数字帯シフトモデル' : '最新トレンド＆末尾シンクロ黄金比'),
+              : (hasCarryover ? '👑CO独り占め戦略・高数字帯シフトモデル' : '最新トレンド・サム＆奇偶黄金比'),
             mode: 'harmony'
           }
         ];
@@ -3822,7 +3824,9 @@
 
       const baseRecs = models.map((model, mIdx) => {
         const useCoBoost = hasCarryover && model.mode === 'harmony';
-        const verTag = isNumbersWindowType(type) ? 'v3' : 'v5pure';
+        const verTag = isNumbersWindowType(type)
+          ? 'v3'
+          : (type === 'bingo5' ? 'v5pure' : 'v1orig');
         const seedStr = isCustom
           ? `custom_${verTag}_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_off${customOffset}_${JSON.stringify(cond)}`
           : `official_${verTag}_${type}_${isMiniSpecial ? 'mini_' : ''}${round}_m${mIdx}_n${stats.totalCount}_co${useCoBoost ? 1 : 0}`;
@@ -4184,7 +4188,6 @@
           let bestPenalty = Infinity;
           const baseTargetSum = model.mode === 'harmony' ? stats.recentMeanSum : stats.dynamicMeanSum;
           const targetSum = useCoBoost ? baseTargetSum + 8 : baseTargetSum;
-          const hardBounds = cfg.sumHardBounds || [0, 9999];
 
           for (let attempt = 0; attempt < 85; attempt++) {
             const chosen = new Set(axisList);
@@ -4226,17 +4229,10 @@
             const odds = arr.filter(x => x % 2 === 1).length;
             const idealOdds = Math.round(cfg.pick / 2);
             const consec = countConsecutivePairs(arr, true);
-            const lastDigitPairs = countMatchingLastDigits(arr);
 
             const sumScale = (isLoto6 && model.mode === 'rebound') ? 1.4 : 1.0;
             const sumPenalty = (Math.abs(sum - targetSum) / Math.max(8, targetSum * 0.18)) * sumScale;
-            const extremeOutlierPenalty = (sum < hardBounds[0] || sum > hardBounds[1]) ? 12.0 : 0;
             const oddPenalty = Math.abs(odds - idealOdds) * 0.9;
-
-            const idealLastDigitPairs = isLoto7 ? 1.5 : 1.0;
-            const lastDigitPenalty = (lastDigitPairs === 0)
-              ? 0.95
-              : (lastDigitPairs > 3 ? (lastDigitPairs - 3) * 1.4 : Math.abs(lastDigitPairs - idealLastDigitPairs) * 0.35);
 
             let consecPenalty = 0;
             if (isLoto7 && model.mode === 'rebound') {
@@ -4257,7 +4253,7 @@
               });
             }
 
-            const totalPenalty = sumPenalty + extremeOutlierPenalty + oddPenalty + consecPenalty + lastDigitPenalty + overlapPenalty;
+            const totalPenalty = sumPenalty + oddPenalty + consecPenalty + overlapPenalty;
 
             if (totalPenalty < bestPenalty) {
               bestPenalty = totalPenalty;
@@ -4273,25 +4269,24 @@
           }
 
           const consecCount = countConsecutivePairs(numbers, true);
-          const lastDigitPairsCount = countMatchingLastDigits(numbers);
           const pullMatches = stats.lastDraw
             ? numbers.filter(n => stats.lastDraw.main.includes(n)).length
             : 0;
 
           if (isMiniLoto) {
             rationale = model.mode === 'hybrid'
-              ? `【31数字高密度特化】全${stats.totalCount}回の長期収束＋直近30回トレンドに、前回引っ張り（${pullMatches}個）・連番（${consecCount}組）を純粋融合した本命構成。`
+              ? `【31数字高密度特化】全${stats.totalCount}回の長期収束＋直近30回トレンドに、前回引っ張り（${pullMatches}個）・連番（${consecCount}組）を融合した本命構成。`
               : model.mode === 'rebound'
               ? `【周期リバウンド＆分散】全${stats.totalCount}回の平均出現間隔超過数字を軸にしつつ、第1推奨と被りすぎないポートフォリオ分散で的中網羅率を高めた構成。`
-              : `【トレンド黄金比＆末尾シンクロ】直近30回の当選サム平均（${stats.recentMeanSum}）と奇偶・同末尾一致（${lastDigitPairsCount}組）を整え、31数字を広くカバーする構成。`;
+              : `【トレンド黄金比】直近30回の当選サム平均（${stats.recentMeanSum}）と奇偶・大小バランスを整え、31数字の偏りを最小化した構成。`;
           } else {
             rationale = model.mode === 'hybrid'
-              ? `【王道確率重視】全${stats.totalCount}回の出現率乖離＋直近30回トレンドに、引っ張り（${pullMatches}個）・連番（${consecCount}組）を純粋融合した進化本命構成。`
+              ? `【王道確率重視】全${stats.totalCount}回の出現率乖離＋直近30回トレンドに、引っ張り（${pullMatches}個）・連番（${consecCount}組）を融合した進化本命構成。`
               : model.mode === 'rebound'
-              ? `【王道確率重視】全${stats.totalCount}回の全蓄積履歴から実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を純粋抽出した反発狙い構成。`
+              ? `【王道確率重視】全${stats.totalCount}回の全蓄積履歴から実測「平均出現間隔」を超過した限界突破（リバウンド待機）数字を抽出した反発狙い構成。`
               : useCoBoost
-              ? `【1等独り占め戦略】キャリーオーバー発生中のため、誕生日数字(1〜31)を避け32以上の高数字帯を優遇し、同末尾（${lastDigitPairsCount}組）とサム偏りガードで配当期待値を最大化した構成。`
-              : `直近30回の当選サム移動平均（${stats.recentMeanSum}）と奇偶黄金比・同末尾シンクロ（${lastDigitPairsCount}組）の偏りをリアルタイム補正して導出した最適バランス構成。`;
+              ? `【1等独り占め戦略】キャリーオーバー発生中のため、誕生日数字(1〜31)を避け32以上の高数字帯を優遇し、当選時の配当期待値を最大化した構成。`
+              : `直近30回の当選サム移動平均（${stats.recentMeanSum}）と奇偶黄金比・連番出現率の偏りをリアルタイム補正して導出した最適バランス構成。`;
           }
         }
 
@@ -4316,9 +4311,10 @@
 
       /* ================= 第4推奨：アンサンブル統合モデル（ロト6・ロト7・ミニロト・ビンゴ5専用） ================= */
       if (type === 'loto6' || type === 'loto7' || type === 'miniloto' || type === 'bingo5') {
+        const ensVerTag = type === 'bingo5' ? 'v5pure' : 'v1orig';
         const ensSeed = isCustom
-          ? `ensemble_custom_v5pure_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
-          : `ensemble_official_v5pure_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
+          ? `ensemble_custom_${ensVerTag}_${type}_${round}_off${customOffset}_${JSON.stringify(cond)}`
+          : `ensemble_official_${ensVerTag}_${type}_${round}_n${stats.totalCount}_co${hasCarryover ? 1 : 0}`;
         const ensRng = mulberry32(stringToSeed(ensSeed));
 
         if (type === 'bingo5') {
@@ -4379,8 +4375,7 @@
             const pBonus = idx === 0 ? 1.35 : (idx === 1 ? 1.18 : 1.08);
             r.numbers.forEach(num => {
               voteCountMap.set(num, (voteCountMap.get(num) || 0) + 1);
-              const coEdge = (hasCarryover && num >= 32) ? 0.25 : 0;
-              modelPriorityBonus.set(num, (modelPriorityBonus.get(num) || 0) + pBonus + coEdge);
+              modelPriorityBonus.set(num, (modelPriorityBonus.get(num) || 0) + pBonus);
             });
           });
 
@@ -4399,16 +4394,13 @@
             .filter(num => !lockedCore.includes(num))
             .map(num => ({
               n: num,
-              weight: (modelPriorityBonus.get(num) || 1.0)
-                * (1 + (stats.freqRecent[num] || 0) * 0.12)
-                * ((hasCarryover && num >= 32) ? 1.18 : 1.0)
+              weight: (modelPriorityBonus.get(num) || 1.0) * (1 + (stats.freqRecent[num] || 0) * 0.12)
             }));
 
           let bestEnsSet = null;
           let bestEnsPenalty = Infinity;
-          const targetSum = hasCarryover ? (stats.dynamicMeanSum + 5) : stats.dynamicMeanSum;
+          const targetSum = stats.dynamicMeanSum;
           const idealOdds = Math.round(cfg.pick / 2);
-          const hardBounds = cfg.sumHardBounds || [0, 9999];
 
           for (let attempt = 0; attempt < 95; attempt++) {
             const chosen = new Set(lockedCore);
@@ -4425,16 +4417,13 @@
             const sum = arr.reduce((a, b) => a + b, 0);
             const odds = arr.filter(x => x % 2 === 1).length;
             const consec = countConsecutivePairs(arr, true);
-            const lastDigitPairs = countMatchingLastDigits(arr);
 
             const sumPenalty = Math.abs(sum - targetSum) / Math.max(8, targetSum * 0.16);
-            const extremeOutlierPenalty = (sum < hardBounds[0] || sum > hardBounds[1]) ? 12.0 : 0;
             const oddPenalty = Math.abs(odds - idealOdds) * 0.85;
             const targetConsec = (type === 'loto7') ? 2 : 1;
             const consecPenalty = Math.abs(consec - targetConsec) * 0.9;
-            const lastDigitPenalty = (lastDigitPairs === 0) ? 0.75 : (lastDigitPairs > 3 ? (lastDigitPairs - 3) * 1.2 : 0);
 
-            const totalPenalty = sumPenalty + extremeOutlierPenalty + oddPenalty + consecPenalty + lastDigitPenalty;
+            const totalPenalty = sumPenalty + oddPenalty + consecPenalty;
             if (totalPenalty < bestEnsPenalty) {
               bestEnsPenalty = totalPenalty;
               bestEnsSet = arr;
@@ -4447,7 +4436,6 @@
           const evenCount = finalEnsArr.length - oddCount;
           const consecCount = countConsecutivePairs(finalEnsArr, true);
           const consensusUsedCount = finalEnsArr.filter(n => (voteCountMap.get(n) || 0) >= 2).length;
-          const coNote = hasCarryover ? '・CO高数字帯優遇反映' : '';
 
           baseRecs.push({
             rank: '第4推奨',
@@ -4455,7 +4443,7 @@
             numbers: finalEnsArr,
             isMiniSpecial: false,
             isEnsemble: true,
-            rationale: `第1〜第3推奨の重複一致（コンセンサス数字${consensusUsedCount}個）を最優先軸に据え、縦割れ防止・極端サムガード・サム中央値（${targetSum}${coNote}）を両立させた統合厳選口。`,
+            rationale: `第1〜第3推奨の重複一致（コンセンサス数字${consensusUsedCount}個）を最優先軸に据え、買い目同士の縦割れ防止とサム中央値（${targetSum}）を両立させた統合厳選口。`,
             sumVal,
             oddEvenStr: `奇${oddCount}:偶${evenCount}`,
             consecStr: `連番${consecCount}組`,
